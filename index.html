@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Powder Panic</title>
-<meta name="claude:search" content="Powder Panic is a 3D third-person downhill skiing survival game for two players. Each skier dodges trees, rocks and snowmen, hits jump ramps and booster pads, uses jump, turbo and blast abilities, can bump the other skier off line, and tries to outrun an avalanche; the last one standing wins. Play split-screen on one keyboard, live from two devices, or solo. Low-poly snowy mountain look; an endless runner / ski race.">
+<meta name="claude:search" content="Powder Panic is a 3D third-person downhill skiing survival game for two to four players. Each skier dodges trees, rocks and snowmen, hits jump ramps and booster pads, uses jump, turbo and blast abilities, can bump the other skier off line, and tries to outrun an avalanche; the last one standing wins. Play two-player split-screen on one keyboard, live with up to four players on separate devices, or solo. Low-poly snowy mountain look; an endless runner / ski race.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Rubik:ital,wght@0,400;0,600;0,800;1,800;1,900&display=swap" rel="stylesheet">
 <style>
@@ -112,7 +112,7 @@ ul.list li.win{background:#fff3c4}
     <p class="sub">Ski the mountain. Dodge everything. Outrun the avalanche.</p>
     <div class="btns">
       <button class="btn" id="bSplit" type="button">2 Players &middot; Same screen<small>Split-screen on one keyboard</small></button>
-      <button class="btn red" id="bOnline" type="button">2 Players &middot; Two devices<small>Both open this page and race live</small></button>
+      <button class="btn red" id="bOnline" type="button">2&ndash;4 Players &middot; Separate devices<small>Everyone opens this page and races live</small></button>
       <button class="btn ghost" id="bSolo" type="button">Solo practice<small id="bestLbl">Beat your best distance</small></button>
     </div>
     <div class="keys">
@@ -602,6 +602,12 @@ function specTarget(p) { // once buried, and after the whiteout has hidden the c
   }
   return null;
 }
+function cycleSpec(dir) { // with several skiers still going, a buried player can flip between them
+  const me = players[0]; if (mode !== 'online' || state !== 'run' || !me || me.alive || me.view === me) return;
+  const ids = []; for (const [k, g] of ghosts) if (g.alive) ids.push(k); if (ids.length < 2) return; ids.sort();
+  const k = ids[(ids.indexOf(me.specId) + dir + ids.length) % ids.length]; me.specId = k; me.spec = ghosts.get(k);
+}
+const aliveGhosts = () => { let n = 0; for (const g of ghosts.values()) if (g.alive) n++; return n; };
 function canFinish() { if (state !== 'run') return false; if (players.length === 2) return players.some(p => !p.alive); return mode === 'online' && (!players[0].alive || net.won); }
 function finishRound() { if (!canFinish()) return; overDelay = 0; endRound(); pushPresence(); }
 function updateCam(p, dt) {
@@ -638,7 +644,7 @@ function updateHud(p, dt) {
   const who = watching ? 'Watching ' + t.name : p.name; if (who !== h.lastWho) { h.lastWho = who; h.who.textContent = who; h.who.style.background = h.chip.style.background = CSS_COL[(watching ? t : p).colorIdx]; }
   if (p.alive !== h.lastAlive) { h.lastAlive = p.alive; h.abil.style.display = p.alive ? '' : 'none'; }
   let hint = '';
-  if (state === 'run') { if (watching) hint = 'Spectating';
+  if (state === 'run') { if (watching) hint = mode === 'online' && aliveGhosts() > 1 ? 'Spectating: left / right to switch' : 'Spectating';
     else if (players.length === 2) { const o = players[1 - p.idx]; if (p.alive && !o.alive) hint = o.name + ' is out: you win!'; }
     else if (mode === 'online' && p.alive && net.won) hint = 'You win! Keep going for distance'; }
   if (hint !== h.lastHint) { h.lastHint = hint; h.spec.style.display = hint ? '' : 'none'; h.specTxt.textContent = hint; }
@@ -705,18 +711,18 @@ function endRound() {
 
 /* ---------- live play over the room ---------- */
 let room = null, roomState = window.claude && window.claude.use ? 'pending' : 'none';
-const net = { round: 0, hadRivals: false, won: false, bump: null, bumpK: 0, ab: null, abK: 0, nick: (store.get('pp_nick') || 'Skier ' + (100 + Math.floor(Math.random() * 900))).slice(0, 16), inLobby: false, pushT: 0, overT: 0, result: '' };
+const net = { round: 0, hadRivals: false, won: false, order: [], bump: null, bumpK: 0, ab: null, abK: 0, nick: (store.get('pp_nick') || 'Skier ' + (100 + Math.floor(Math.random() * 900))).slice(0, 16), inLobby: false, pushT: 0, overT: 0, result: '' };
 $('nick').value = net.nick;
 const num = (v, d) => (typeof v === 'number' && isFinite(v)) ? v : d;
 /* direct browser-to-browser play, used wherever the page is not hosted on claude.ai */
-const p2p = { on: !(window.claude && window.claude.use), peer: null, id: '', code: '', host: false, status: 'idle', loading: false, conns: new Map(), peers: new Map(), timer: 0, gen: 0 };
-const CODE_CH = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+const p2p = { on: !(window.claude && window.claude.use), peer: null, id: '', code: '', host: false, status: 'idle', loading: false, full: false, conns: new Map(), peers: new Map(), timer: 0, gen: 0 };
+const CODE_CH = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', MAX_PLAYERS = 4;
 const cleanCode = v => String(v || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8);
 const randStr = n => { let r = ''; for (let i = 0; i < n; i++) r += CODE_CH[Math.floor(Math.random() * CODE_CH.length)]; return r; };
 const hashCode = () => { const c = cleanCode(location.hash.slice(1)); return c.length >= 4 ? c : ''; };
 function inviteLink() { return location.protocol === 'file:' ? '' : location.href.split('#')[0] + '#' + p2p.code; }
 function setCode(c) { p2p.code = c; try { history.replaceState(null, '', '#' + c); } catch (e) {} }
-function p2pClose() { p2p.gen++; clearTimeout(p2p.timer); if (p2p.peer) { try { p2p.peer.destroy(); } catch (e) {} } p2p.peer = null; p2p.conns.clear(); p2p.peers.clear(); p2p.id = ''; p2p.host = false; }
+function p2pClose() { p2p.gen++; clearTimeout(p2p.timer); if (p2p.peer) { try { p2p.peer.destroy(); } catch (e) {} } p2p.peer = null; p2p.conns.clear(); p2p.peers.clear(); p2p.id = ''; p2p.host = false; p2p.full = false; }
 function p2pRetry(ms) { const g = p2p.gen; clearTimeout(p2p.timer); p2p.timer = setTimeout(() => { if (g === p2p.gen) p2pJoin(); }, ms); }
 function p2pSend(conn, msg) { try { if (conn.open) conn.send(msg); } catch (e) {} }
 function p2pJoin() { // first page into a room code hosts it; everyone after connects to that host, who relays
@@ -732,8 +738,10 @@ function p2pJoin() { // first page into a room code hosts it; everyone after con
   const peer = p2p.peer = new window.Peer(hostId);
   peer.on('open', id => { if (g !== p2p.gen) return; p2p.host = true; p2p.id = id; p2p.status = 'ok'; renderLobby(); });
   peer.on('connection', conn => {
-    conn.on('open', () => { if (g !== p2p.gen) return; p2p.conns.set(conn.peer, conn); p2pSend(conn, { t: 's', id: p2p.id, ski: skiState() }); for (const [id, v] of p2p.peers) if (id !== conn.peer) p2pSend(conn, { t: 's', id, ski: v.ski }); });
-    conn.on('data', m => { if (g !== p2p.gen || !m || m.t !== 's') return; p2p.peers.set(conn.peer, { ski: m.ski, at: Date.now() });
+    conn.on('open', () => { if (g !== p2p.gen) return;
+      if (p2p.conns.size >= MAX_PLAYERS - 1 && !p2p.conns.has(conn.peer)) { p2pSend(conn, { t: 'full' }); setTimeout(() => { try { conn.close(); } catch (e) {} }, 400); return; }
+      p2p.conns.set(conn.peer, conn); p2pSend(conn, { t: 's', id: p2p.id, ski: skiState() }); for (const [id, v] of p2p.peers) if (id !== conn.peer) p2pSend(conn, { t: 's', id, ski: v.ski }); });
+    conn.on('data', m => { if (g !== p2p.gen || !m || m.t !== 's' || p2p.conns.get(conn.peer) !== conn) return; p2p.peers.set(conn.peer, { ski: m.ski, at: Date.now() });
       for (const [id, c] of p2p.conns) if (id !== conn.peer) p2pSend(c, { t: 's', id: conn.peer, ski: m.ski }); onPeersChanged(); });
     const gone = () => { if (g !== p2p.gen || p2p.conns.get(conn.peer) !== conn) return; p2p.conns.delete(conn.peer); p2p.peers.delete(conn.peer); for (const c of p2p.conns.values()) p2pSend(c, { t: 'x', id: conn.peer }); onPeersChanged(); };
     conn.on('close', gone); conn.on('error', gone);
@@ -750,8 +758,8 @@ function p2pGuest(hostId, g) {
     const giveUp = setTimeout(() => { if (g === p2p.gen && p2p.status !== 'ok') { p2p.status = 'failed'; renderLobby(); p2pRetry(1500); } }, 12000);
     conn.on('open', () => { if (g !== p2p.gen) return; clearTimeout(giveUp); p2p.conns.set(hostId, conn); p2p.status = 'ok'; pushPresence(); renderLobby(); });
     conn.on('data', m => { if (g !== p2p.gen || !m) return; const id = String(m.id); if (id === p2p.id) return;
-      if (m.t === 's') p2p.peers.set(id, { ski: m.ski, at: Date.now() }); else if (m.t === 'x') p2p.peers.delete(id); onPeersChanged(); });
-    const lost = () => { if (g !== p2p.gen) return; clearTimeout(giveUp); p2p.status = 'connecting'; p2p.peers.clear(); p2p.conns.clear(); onPeersChanged(); renderLobby(); p2pRetry(700 + Math.random() * 900); };
+      if (m.t === 's') p2p.peers.set(id, { ski: m.ski, at: Date.now() }); else if (m.t === 'x') p2p.peers.delete(id); else if (m.t === 'full') { p2p.full = true; p2p.status = 'full'; } onPeersChanged(); });
+    const lost = () => { if (g !== p2p.gen) return; clearTimeout(giveUp); if (p2p.full) { p2p.status = 'full'; renderLobby(); return; } p2p.status = 'connecting'; p2p.peers.clear(); p2p.conns.clear(); onPeersChanged(); renderLobby(); p2pRetry(700 + Math.random() * 900); };
     conn.on('close', lost); conn.on('error', lost);
   });
   peer.on('error', err => { if (g !== p2p.gen) return; const gonePeer = err && err.type === 'peer-unavailable'; if (p2p.status === 'ok' && !gonePeer) return; p2p.status = 'connecting'; renderLobby(); p2pRetry(gonePeer ? 1200 : 3000); });
@@ -782,11 +790,11 @@ function pushPresence() {
 }
 function beginOnline(round, sd) {
   net.round = round; net.hadRivals = false; net.won = false; net.inLobby = true; net.result = '';
-  setupRound('online', sd, [{ name: net.nick, color: 0, x: 0 }]); const ids = [];
+  const ids = []; // everyone here, in an order every page agrees on: it gives each player a start lane and a colour
   if (room) { for (const pr of room.peers()) if (pr.kind === 'viewer') ids.push(pr.peer); } else if (p2p.on) { ids.push(p2p.id); for (const [id] of sources()) ids.push(id); }
-  ids.sort();
+  ids.sort(); net.order = ids;
   const slot = Math.max(0, ids.indexOf(myPeer())), sx = clamp((slot - (Math.max(1, ids.length) - 1) / 2) * 6, -24, 24);
-  players[0].x = players[0].camX = sx; players[0].cam.position.x = sx; startCountdown(); pushPresence();
+  setupRound('online', sd, [{ name: net.nick, color: slot % COLORS.length, x: sx }]); startCountdown(); pushPresence();
 }
 function hostStart() { initAudio(); let r = net.round; for (const o of rivals()) r = Math.max(r, o.r); beginOnline(r + 1, (Math.random() * 2 ** 31) >>> 0); }
 function onPeersChanged() {
@@ -797,14 +805,14 @@ function onPeersChanged() {
 function renderLobby() {
   const sub = $('lobbySub'), start = $('bLobbyStart'), st = p2p.on ? p2p.status : roomState;
   show('invite', p2p.on);
-  $('lobbyTip').textContent = p2p.on ? 'Anyone can press Start: the race begins for everyone in this room, on the same course.' : 'Both players open this same page and tap "Two devices". Anyone can press Start: the race begins for everyone waiting here, on the same course.';
+  $('lobbyTip').textContent = p2p.on ? 'Up to 4 players can join with the same link. Anyone can press Start: the race begins for everyone in this room, on the same course.' : 'Up to 4 players open this same page and choose the live race. Anyone can press Start: the race begins for everyone waiting here, on the same course.';
   if (p2p.on) { const link = inviteLink(), v = link || 'Room code: ' + p2p.code; if ($('inviteLink').value !== v) $('inviteLink').value = v;
     if (document.activeElement !== $('code')) $('code').value = p2p.code;
-    $('inviteTip').textContent = link ? 'Send this link to the other player. Opening it drops them straight into your room.' : 'Send the other player this game file and the room code. They open the file, choose "Two devices" and type the code.'; }
+    $('inviteTip').textContent = link ? 'Send this link to the other players. Opening it drops them straight into your room.' : 'Send the other player this game file and the room code. They open the file, choose the live race and type the code.'; }
   if (st === 'none') { sub.textContent = 'Live play is not available in this view. Use same-screen mode instead, or open the shared page while signed in.'; fillList($('lobbyList'), []); start.disabled = true; return; }
-  if (st !== 'ok') { sub.textContent = st === 'failed' ? 'Could not connect. Trying again…' : 'Connecting…'; fillList($('lobbyList'), []); start.disabled = true; return; }
+  if (st !== 'ok') { sub.textContent = st === 'full' ? 'That room already has ' + MAX_PLAYERS + ' players. Type a different room code and press Join.' : st === 'failed' ? 'Could not connect. Trying again…' : 'Connecting…'; fillList($('lobbyList'), []); start.disabled = true; return; }
   const rs = rivals(), waiting = rs.filter(o => o.lobby);
-  sub.textContent = waiting.length ? 'Ready when you are!' : p2p.on ? 'Room ' + p2p.code + ' is open. Waiting for the other player…' : 'Waiting for the other player to open this page and join…';
+  sub.textContent = waiting.length ? 'Ready when you are! ' + (waiting.length + 1) + ' of ' + MAX_PLAYERS + ' players here.' : p2p.on ? 'Room ' + p2p.code + ' is open. Waiting for other players…' : 'Waiting for other players to open this page and join…';
   fillList($('lobbyList'), [{ name: net.nick + ' (you)', status: 'ready' }].concat(rs.map(o => ({ name: o.n, status: o.ph === 'run' || o.ph === 'count' ? 'racing' : o.lobby ? 'ready' : 'in menu' }))));
   start.disabled = false; start.textContent = waiting.length ? 'Start race' : 'Start alone';
 }
@@ -821,7 +829,7 @@ function renderOnlineOver() {
   const iWon = rows[0].name === net.nick + ' (you)' && rows.length > 1, pending = !me.alive && rows.some(r => r.skiing);
   t.style.color = '';
   if (rows.length === 1) { t.textContent = 'BURIED!'; sub.textContent = 'You made it ' + distOf(me) + ' m.'; }
-  else if (iWon) { t.textContent = me.alive ? 'YOU SURVIVE!' : 'YOU WIN!'; t.style.color = CSS_COL[0]; sub.textContent = me.alive ? 'Everyone else is under the snow.' : 'You outlasted everyone.'; }
+  else if (iWon) { t.textContent = me.alive ? 'YOU SURVIVE!' : 'YOU WIN!'; t.style.color = CSS_COL[me.colorIdx]; sub.textContent = me.alive ? 'Everyone else is under the snow.' : 'You outlasted everyone.'; }
   else { t.textContent = 'BURIED!'; sub.textContent = pending ? rows[0].name + ' is still skiing…' : rows[0].name + ' outlasted you.'; }
   fillList($('overList'), rows.map((r, i) => ({ name: r.name, status: (r.skiing ? 'skiing · ' : '') + r.d + ' m', win: i === 0 && rows.length > 1 && !pending })));
 }
@@ -830,7 +838,8 @@ function updateGhosts(dt) {
   const seen = new Set(); let i = 0;
   for (const o of rs) { seen.add(o.peer); i++;
     let g = ghosts.get(o.peer);
-    if (!g) { const ci = 1 + (i - 1) % 5; g = { mesh: makeSkier(COLORS[ci]), colorIdx: ci, x: o.x, d: o.d, y: o.y, a: o.a, sp: o.sp, td: o.d, since: 0, name: o.n, cd: 0, live: false, seenK: o.b ? o.b.k : 0, seenA: o.ab ? o.ab.k : 0 }; g.mesh.add(makeLabel(o.n, CSS_COL[ci])); world.add(g.mesh); ghosts.set(o.peer, g); }
+    if (!g) { let ci = net.order.indexOf(o.peer); if (ci < 0) ci = net.order.length + i - 1; ci %= COLORS.length; if (ci === players[0].colorIdx) ci = (ci + 1) % COLORS.length;
+      g = { mesh: makeSkier(COLORS[ci]), colorIdx: ci, x: o.x, d: o.d, y: o.y, a: o.a, sp: o.sp, td: o.d, since: 0, name: o.n, cd: 0, live: false, seenK: o.b ? o.b.k : 0, seenA: o.ab ? o.ab.k : 0 }; g.mesh.add(makeLabel(o.n, CSS_COL[ci])); world.add(g.mesh); ghosts.set(o.peer, g); }
     if (g.lastD !== o.d || g.lastX !== o.x) { g.lastD = o.d; g.lastX = o.x; g.since = 0; } else g.since += dt;
     // show them where they are now, not where they were: carry the last report forward at their speed (never more than half a second)
     const run = o.ph === 'run', lead = run ? Math.min(g.since + .07, .5) : 0, vx = Math.sin(o.a) * o.sp, vd = Math.cos(o.a) * o.sp;
@@ -849,7 +858,8 @@ function updateGhosts(dt) {
     const me = players[0], active = rs.filter(o => o.fresh);
     if (active.length) net.hadRivals = true;
     let best = null; for (const o of active) if (o.ph === 'run' && (!best || Math.abs(o.d + me.z) < Math.abs(best.d + me.z))) best = o;
-    if (me.hud) { const dd = best ? Math.round(best.d + me.z) : 0; me.hud.rival.textContent = best && me.alive ? best.n + (dd >= 0 ? ' +' + dd + ' m ahead' : ' ' + (-dd) + ' m behind') : ''; }
+    if (me.hud) { const dd = best ? Math.round(best.d + me.z) : 0; let place = 1; for (const o of active) if (o.ph === 'run' && o.d > -me.z) place++;
+      me.hud.rival.textContent = best && me.alive ? (['1st', '2nd', '3rd'][place - 1] || place + 'th') + ' of ' + (rs.length + 1) + ' · ' + best.n + (dd >= 0 ? ' +' + dd + ' m ahead' : ' ' + (-dd) + ' m behind') : ''; }
     if (me.alive && !net.won && T > 4 && net.hadRivals && !rs.some(o => o.fresh && (o.ph === 'run' || o.ph === 'count'))) { net.won = true; say(me, 'YOU WIN!', 2); } // keep skiing so the others have something to watch
     bumpGhosts();
   }
@@ -869,12 +879,13 @@ window.addEventListener('keydown', e => {
   if (AB_KEYS[e.code] && !e.repeat && state === 'run') useAbility(players.length === 2 ? players[AB_KEYS[e.code][0]] : players[0], AB_KEYS[e.code][1]);
   if ((e.code === 'Space' || e.code === 'Enter') && state === 'over' && !e.repeat) $('bAgain').click();
   else if (e.code === 'Enter' && !e.repeat) finishRound();
+  if (!e.repeat && (e.code === 'ArrowLeft' || e.code === 'KeyA')) cycleSpec(-1); else if (!e.repeat && (e.code === 'ArrowRight' || e.code === 'KeyD')) cycleSpec(1);
   if (e.code === 'Escape' && state !== 'menu') toMenu();
 });
 window.addEventListener('keyup', e => { keys[e.code] = false; });
 window.addEventListener('blur', () => { for (const k in keys) keys[k] = false; touches.clear(); });
 const touches = new Map();
-canvas.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse') return; touches.set(e.pointerId, e.clientX); e.preventDefault(); });
+canvas.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse') return; touches.set(e.pointerId, e.clientX); cycleSpec(e.clientX < window.innerWidth / 2 ? -1 : 1); e.preventDefault(); });
 canvas.addEventListener('pointermove', e => { if (touches.has(e.pointerId)) touches.set(e.pointerId, e.clientX); });
 for (const ev of ['pointerup', 'pointercancel', 'pointerout']) canvas.addEventListener(ev, e => touches.delete(e.pointerId));
 function readInput() {
@@ -893,7 +904,7 @@ function readInput() {
 $('bSplit').onclick = () => { initAudio(); net.inLobby = false; startSplit(); };
 $('bSolo').onclick = () => { initAudio(); net.inLobby = false; startSolo(); };
 $('bOnline').onclick = () => openLobby();
-function joinTyped() { const c = cleanCode($('code').value); if (c.length >= 4 && c !== p2p.code) { setCode(c); p2pJoin(); } else $('code').value = p2p.code; }
+function joinTyped() { const c = cleanCode($('code').value); if (c.length >= 4 && (c !== p2p.code || p2p.status === 'full')) { setCode(c); p2pJoin(); } else $('code').value = p2p.code; }
 $('bJoin').onclick = joinTyped;
 $('code').addEventListener('keydown', e => { if (e.key === 'Enter') { joinTyped(); e.target.blur(); } });
 $('bCopy').onclick = () => {
@@ -930,7 +941,7 @@ function update(dt) {
       if (overDelay) { overDelay -= dt; if (overDelay <= 0) { overDelay = 0; endRound(); pushPresence(); } }
     }
   } else if (state === 'over') { T += dt; for (const p of players) if (!p.alive) p.avD += 30 * dt; }
-  for (const p of players) { const v = specTarget(p); if (v && p.view !== v) { p.specAt = T; p.camX = v.x; } p.view = v || p; poseSkier(p, dt); updateCam(p, dt); updateHud(p, dt); }
+  for (const p of players) { const v = specTarget(p); if (v && p.view !== v) { if (!p.view || p.view === p) p.specAt = T; p.camX = v.x; } p.view = v || p; poseSkier(p, dt); updateCam(p, dt); updateHud(p, dt); }
   updateGhosts(dt); updateParts(dt); ensureChunks(players.some(p => p.view !== p) ? players.concat(players.map(p => p.view)) : players);
   if (mode === 'online') { net.pushT -= dt; if (net.pushT <= 0) { net.pushT = .05; if (state !== 'menu') pushPresence(); } if (state === 'over') { net.overT -= dt; if (net.overT <= 0) { net.overT = .5; renderOnlineOver(); } } }
   if (actx && windG) { let sp = 0, gap = 999; if (state === 'run') for (const p of players) { if (p.alive) sp = Math.max(sp, p.speed); gap = Math.min(gap, -p.z - p.avD); }
