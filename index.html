@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Powder Panic</title>
-<meta name="claude:search" content="Powder Panic is a 3D third-person downhill skiing survival game for two players. Each skier dodges trees, rocks and snowmen, hits jump ramps, can bump the other skier off line, and tries to outrun an avalanche; the last one standing wins. Play split-screen on one keyboard, live from two devices, or solo. Low-poly snowy mountain look; an endless runner / ski race.">
+<meta name="claude:search" content="Powder Panic is a 3D third-person downhill skiing survival game for two players. Each skier dodges trees, rocks and snowmen, hits jump ramps and booster pads, uses jump, turbo and blast abilities, can bump the other skier off line, and tries to outrun an avalanche; the last one standing wins. Play split-screen on one keyboard, live from two devices, or solo. Low-poly snowy mountain look; an endless runner / ski race.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Rubik:ital,wght@0,400;0,600;0,800;1,800;1,900&display=swap" rel="stylesheet">
 <style>
@@ -32,6 +32,17 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
 .gap.danger .lbl{color:#d81e1e;animation:pulse .45s infinite alternate}
 @keyframes pulse{from{opacity:1}to{opacity:.45}}
 .msg{position:absolute;left:0;right:0;top:32%;text-align:center;font-weight:900;font-style:italic;font-size:clamp(30px,6vw,72px);color:#fff;-webkit-text-stroke:2px #0e2a47;paint-order:stroke fill;text-shadow:0 4px 0 rgba(14,42,71,.35);opacity:0;transition:opacity .15s}
+.spec{position:absolute;left:50%;top:54px;transform:translateX(-50%);display:flex;align-items:center;gap:10px;background:rgba(14,42,71,.84);color:#fff;border-radius:14px;padding:7px 8px 7px 14px;font-weight:800;font-size:clamp(12px,1.5vw,15px);white-space:nowrap;max-width:96%}
+.spec button{pointer-events:auto;border:0;border-radius:10px;background:#e5484d;color:#fff;font:800 13px Rubik,system-ui,sans-serif;padding:6px 10px;cursor:pointer;display:flex;align-items:center;gap:6px}
+.spec kbd{background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.45);border-bottom-width:2px;color:#fff}
+@media (pointer:coarse){.spec kbd{display:none}}
+.abil{position:absolute;left:50%;bottom:48px;transform:translateX(-50%);display:flex;gap:8px}
+.ab{pointer-events:auto;position:relative;overflow:hidden;border:0;border-radius:12px;background:rgba(14,42,71,.8);color:#fff;font:800 13px Rubik,system-ui,sans-serif;padding:6px 10px;display:flex;align-items:center;gap:6px;cursor:pointer;opacity:.6;touch-action:none;white-space:nowrap}
+.ab.ready{opacity:1;box-shadow:0 0 0 2px rgba(255,255,255,.55)}
+.ab i{position:absolute;inset:0;background:rgba(255,255,255,.3);transform-origin:bottom;transform:scaleY(0)}
+.ab kbd{position:relative;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.4);border-bottom-width:2px;color:#fff;min-width:20px}
+.ab span{position:relative}
+@media (pointer:coarse){.abil{left:auto;right:10px;bottom:auto;top:34%;transform:none;flex-direction:column;gap:12px}.ab{width:66px;height:66px;border-radius:50%;justify-content:center;font-size:12px;padding:0}.ab kbd{display:none}}
 #divider{position:absolute;background:#0e2a47;opacity:.85}
 #count{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;font-weight:900;font-style:italic;font-size:clamp(90px,22vw,240px);color:#fff;-webkit-text-stroke:4px #0e2a47;paint-order:stroke fill;text-shadow:0 8px 0 rgba(14,42,71,.35)}
 #count span{display:inline-block;animation:pop .9s ease-out both}
@@ -101,10 +112,10 @@ ul.list li.win{background:#fff3c4}
       <button class="btn ghost" id="bSolo" type="button">Solo practice<small id="bestLbl">Beat your best distance</small></button>
     </div>
     <div class="keys">
-      <div><b>Player 1</b><kbd>A</kbd><kbd>D</kbd> steer &nbsp; <kbd>W</kbd> tuck &nbsp; <kbd>S</kbd> brake</div>
-      <div><b>Player 2</b><kbd>&larr;</kbd><kbd>&rarr;</kbd> steer &nbsp; <kbd>&uarr;</kbd> tuck &nbsp; <kbd>&darr;</kbd> brake</div>
+      <div><b>Player 1</b><kbd>A</kbd><kbd>D</kbd> steer &nbsp; <kbd>W</kbd> tuck &nbsp; <kbd>S</kbd> brake<br><kbd>Space</kbd> jump &nbsp; <kbd>E</kbd> turbo &nbsp; <kbd>Q</kbd> blast</div>
+      <div><b>Player 2</b><kbd>&larr;</kbd><kbd>&rarr;</kbd> steer &nbsp; <kbd>&uarr;</kbd> tuck &nbsp; <kbd>&darr;</kbd> brake<br><kbd>/</kbd> jump &nbsp; <kbd>.</kbd> turbo &nbsp; <kbd>,</kbd> blast</div>
     </div>
-    <p class="tip">On a phone or tablet: hold the left or right side of the screen to steer, both sides to tuck. Trees always stop you. Ramps let you fly over rocks and snowmen. Every crash lets the avalanche catch up. Ski into the other player to bump them off line.</p>
+    <p class="tip">Ski into the other player to bump them off line. <b>Jump</b> clears rocks and snowmen, <b>Turbo</b> is a burst of speed, <b>Blast</b> shoves a nearby rival sideways. Yellow arrow pads fire you forward. Trees always stop you, and every crash lets the avalanche catch up. Buried first? You ride along as a spectator until the round ends. On a phone or tablet: hold the left or right side of the screen to steer, both sides to tuck, and tap the round buttons for abilities.</p>
   </div>
 </div>
 
@@ -247,8 +258,11 @@ const G = {
 };
 const col = h => new THREE.Color(h);
 const C = { greens: [col(0x1f6b45), col(0x2a7d4f), col(0x1a5c3d), col(0x2e8656)], trunk: col(0x6b4a2f), snow: col(0xffffff), shadow: col(0xbfd3ea),
-  rocks: [col(0x7d8794), col(0x646d7a), col(0x8e97a3)], snowman: col(0xeef4fc), carrot: col(0xff8a1f), hat: col(0x1c2733), ramp: col(0xa9c8ea), flag: col(0xff6a2b), red: col(0xe5484d), dark: col(0x25313f) };
+  rocks: [col(0x7d8794), col(0x646d7a), col(0x8e97a3)], snowman: col(0xeef4fc), carrot: col(0xff8a1f), hat: col(0x1c2733), ramp: col(0xa9c8ea), flag: col(0xff6a2b), red: col(0xe5484d), dark: col(0x25313f), padBase: col(0x16324f), padEdge: col(0x21e6ff), padA: col(0xffe14a), padB: col(0xff9d1c) };
 const worldMat = new THREE.MeshLambertMaterial({ vertexColors: true });
+const padMat = new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide }); // unlit so the arrows glow and can pulse
+G.chev = (() => { const g = new THREE.BufferGeometry(); // a flat arrowhead pointing downhill
+  g.setAttribute('position', new THREE.Float32BufferAttribute([-1.2, 0, .6, 0, 0, .1, 0, 0, -.4, -1.2, 0, .6, -1.2, 0, 1.1, 0, 0, .1, 1.2, 0, .6, 0, 0, -.4, 0, 0, .1, 1.2, 0, .6, 0, 0, .1, 1.2, 0, 1.1], 3)); return g; })();
 const M = () => new THREE.Matrix4();
 const _m = M(), _l = M(), _q = new THREE.Quaternion(), _e = new THREE.Euler(), _s = new THREE.Vector3(), _p = new THREE.Vector3();
 function TRS(out, x, y, z, rx, ry, rz, sx, sy, sz) { _e.set(rx, ry, rz); _q.setFromEuler(_e); return out.compose(_p.set(x, y, z), _q, _s.set(sx, sy, sz)); }
@@ -288,6 +302,12 @@ function ramp(bk, x, z) {
   for (const s of [-1, 1]) { part(bk, _base, G.cyl, C.dark, s * 2.3, 1.1, -2.4, .06, 2.2, .06); part(bk, _base, G.box, C.flag, s * 2.3 + .32, 1.95, -2.4, .6, .4, .04); }
   for (let k = 0; k < 3; k++) part(bk, _base, G.box, C.flag, 0, .03 + (k + .5) * RAMP_H / 5 * 1.0 + .02, 2.5 - (k + .5) * 1.0 - .0, 3.2, .04, .22, Math.atan2(RAMP_H, 5));
 }
+function pad(bk, bk2, x, z) {
+  TRS(_base, x, 0, z, 0, 0, 0, 1, 1, 1);
+  part(bk, _base, G.box, C.padBase, 0, .04, 0, 3.6, .08, 5.4);
+  for (const s of [-1, 1]) part(bk2, _base, G.box, C.padEdge, s * 1.7, .1, 0, .16, .06, 5.4);
+  for (let k = 0; k < 3; k++) { TRS(_l, 0, .1, 1.3 - k * 1.7, 0, 0, 0, 1, 1, 1); _m.multiplyMatrices(_base, _l); bk2.add(G.chev, _m, k % 2 ? C.padB : C.padA); }
+}
 function startGate(bk) {
   TRS(_base, 0, 0, -12, SLOPE, 0, 0, 1, 1, 1);
   for (const s of [-1, 1]) part(bk, _base, G.cyl, C.red, s * 9, 3, 0, .22, 6, .22);
@@ -301,7 +321,7 @@ let seed = 12345;
 const chunks = new Map();
 function genChunk(i) {
   const rng = mulberry32((seed ^ Math.imul(i + 1, 0x9E3779B1)) >>> 0), R = (a, b) => a + rng() * (b - a);
-  const bk = new Baker(), obs = [], ramps = [], z0 = -i * CHUNK;
+  const bk = new Baker(), bk2 = new Baker(), obs = [], ramps = [], pads = [], z0 = -i * CHUNK;
   for (const s of [-1, 1]) for (let c = 0; c < 5; c++) for (let r = 0; r < 6; r++) {
     const x = s * (HALF_W + 3 + c * 6 + R(-1.6, 1.6)), z = z0 - (r + rng()) * CHUNK / 6, sc = R(1.05, 1.8);
     tree(bk, x, z, sc, rng); if (c < 2) obs.push({ x, z, r: .7 * sc, h: 1e9 });
@@ -311,18 +331,26 @@ function genChunk(i) {
   for (let k = 0; k < n; k++) {
     const x = R(-HALF_W + 1, HALF_W - 1), z = z0 - R(1, CHUNK - 1), t = rng();
     if (t >= .9 && !hasRamp) { hasRamp = true; ramp(bk, x, z); ramps.push({ x, z }); }
-    else if (t >= .78 && t < .9) { snowman(bk, x, z, rng); obs.push({ x, z, r: .8, h: 2.0 }); }
-    else if (t >= .56 && t < .78) { const s = R(1, 1.7); rock(bk, x, z, s, rng); obs.push({ x, z, r: 1.05 * s, h: 1.1 * s }); }
+    else if (t >= .78 && t < .9) { snowman(bk, x, z, rng); obs.push({ x, z, r: .8, h: 1.7 }); }
+    else if (t >= .56 && t < .78) { const s = R(1, 1.7); rock(bk, x, z, s, rng); obs.push({ x, z, r: 1.05 * s, h: .95 * s }); }
     else { const sc = R(.85, 1.45); tree(bk, x, z, sc, rng); obs.push({ x, z, r: .62 * sc, h: 1e9 }); }
   }
+  if (i >= 1 && rng() < .6) for (let tries = 0; tries < 8; tries++) { // a booster pad with a clear run-out
+    const x = R(-HALF_W + 4, HALF_W - 4), z = z0 - R(4, CHUNK - 4); let ok = true;
+    for (const o of obs) if (Math.abs(o.x - x) < 3.5 + o.r && o.z < z + 4 && o.z > z - 18) { ok = false; break; }
+    for (const r of ramps) if (Math.abs(r.x - x) < 5 && Math.abs(r.z - z) < 7) ok = false;
+    if (ok) { pad(bk, bk2, x, z); pads.push({ x, z }); break; }
+  }
   const mesh = bk.mesh(worldMat); mesh.frustumCulled = false; world.add(mesh);
-  return { mesh, obs, ramps };
+  const mesh2 = bk2.p.length ? bk2.mesh(padMat) : null; if (mesh2) { mesh2.frustumCulled = false; world.add(mesh2); }
+  return { mesh, mesh2, obs, ramps, pads };
 }
-function clearChunks() { for (const c of chunks.values()) { world.remove(c.mesh); c.mesh.geometry.dispose(); } chunks.clear(); }
+function dropChunk(c) { world.remove(c.mesh); c.mesh.geometry.dispose(); if (c.mesh2) { world.remove(c.mesh2); c.mesh2.geometry.dispose(); } }
+function clearChunks() { for (const c of chunks.values()) dropChunk(c); chunks.clear(); }
 function ensureChunks(list) {
   const need = new Set();
   for (const p of list) { const ci = Math.floor(-p.z / CHUNK); for (let k = Math.max(0, ci - 1); k <= ci + 7; k++) need.add(k); }
-  for (const [k, c] of chunks) if (!need.has(k)) { world.remove(c.mesh); c.mesh.geometry.dispose(); chunks.delete(k); }
+  for (const [k, c] of chunks) if (!need.has(k)) { dropChunk(c); chunks.delete(k); }
   let made = 0; for (const k of need) if (!chunks.has(k)) { chunks.set(k, genChunk(k)); if (++made >= 2 && chunks.size > 6) break; }
 }
 function groundH(x, z) {
@@ -418,6 +446,7 @@ function initAudio() {
   } catch (e) { actx = null; }
 }
 function beep(f, dur, type, vol) { if (!actx) return; const o = actx.createOscillator(), g = actx.createGain(); o.type = type || 'square'; o.frequency.value = f; g.gain.setValueAtTime(vol || .12, actx.currentTime); g.gain.exponentialRampToValueAtTime(.001, actx.currentTime + dur); o.connect(g); g.connect(master); o.start(); o.stop(actx.currentTime + dur); }
+function sweep(f0, f1, dur, type, vol) { if (!actx) return; const o = actx.createOscillator(), g = actx.createGain(), t = actx.currentTime; o.type = type || 'sine'; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + dur); g.gain.setValueAtTime(vol || .15, t); g.gain.exponentialRampToValueAtTime(.001, t + dur + .03); o.connect(g); g.connect(master); o.start(); o.stop(t + dur + .05); }
 function thud() { if (!actx) return; const o = actx.createOscillator(), g = actx.createGain(); o.frequency.setValueAtTime(160, actx.currentTime); o.frequency.exponentialRampToValueAtTime(40, actx.currentTime + .25); g.gain.setValueAtTime(.5, actx.currentTime); g.gain.exponentialRampToValueAtTime(.001, actx.currentTime + .3); o.connect(g); g.connect(master); o.start(); o.stop(actx.currentTime + .3); }
 function setMute(m) { muted = m; store.set('pp_mute', m ? '1' : '0'); if (master) master.gain.value = m ? 0 : 1; $('btnMute').textContent = 'Sound: ' + (m ? 'off' : 'on'); }
 setMute(muted);
@@ -429,7 +458,7 @@ const wins = [0, 0];
 function makePlayer(idx, name, colorIdx, x) {
   const cam = new THREE.PerspectiveCamera(62, 1, .3, 2600); world.add(cam);
   const mesh = makeSkier(COLORS[colorIdx]); world.add(mesh);
-  const p = { idx, name, colorIdx, x, z: -4, y: 0, vy: 0, air: false, prevG: 0, speed: 0, a: 0, stun: 0, inv: 0, alive: true, avD: -70, outT: 0, shake: 0, msgT: 0, ai: false, bx: 0, bumpCd: 0,
+  const p = { idx, name, colorIdx, x, z: -4, y: 0, vy: 0, air: false, prevG: 0, speed: 0, a: 0, stun: 0, inv: 0, alive: true, avD: -70, outT: 0, shake: 0, msgT: 0, ai: false, bx: 0, bumpCd: 0, boostT: 0, lastPad: null, view: null, spec: null, specId: null, specAt: 0, cd: { jump: 0, turbo: 0, blast: 0 },
     input: { l: false, r: false, u: false, d: false }, cam, mesh, camX: x, camBack: 9, hud: null };
   cam.position.set(x, 4.4, p.z + 9); mesh.position.set(x, 0, p.z);
   return p;
@@ -444,6 +473,7 @@ function crash(p) {
 function stepPlayer(p, dt) {
   const inp = p.input, dist = -p.z;
   if (p.bumpCd > 0) p.bumpCd -= dt;
+  for (const k in p.cd) if (p.cd[k] > 0) p.cd[k] = Math.max(0, p.cd[k] - dt);
   if (p.ai) { // demo autopilot
     let steer = 0, best = 1e9; const ci = Math.floor(-p.z / CHUNK);
     for (let k = ci; k <= ci + 1; k++) { const c = chunks.get(k); if (!c) continue; for (const o of c.obs) { const dz = p.z - o.z, dx = o.x - p.x; if (dz > 0 && dz < 38 && Math.abs(dx) < o.r + 3 && dz < best) { best = dz; steer = dx > 0 ? -1 : 1; } } }
@@ -458,8 +488,9 @@ function stepPlayer(p, dt) {
     const steer = (inp.r ? 1 : 0) - (inp.l ? 1 : 0), tuck = inp.u && !inp.d;
     const rate = p.air ? .5 : (tuck ? 1.9 : 2.7), target = steer * .88;
     p.a += clamp(target - p.a, -rate * dt, rate * dt);
-    const vmax = (27 + Math.min(dist / 120, 24)) * (tuck ? 1.15 : 1) * (inp.d ? .45 : 1);
-    if (p.speed < vmax) p.speed = Math.min(vmax, p.speed + (p.air ? 2 : 10 * Math.cos(p.a) * (tuck ? 1.15 : 1)) * dt);
+    const boosting = p.boostT > 0; if (boosting) p.boostT -= dt;
+    const vmax = (27 + Math.min(dist / 120, 24)) * (tuck ? 1.15 : 1) * (boosting ? 1.45 : 1) * (inp.d ? .45 : 1);
+    if (p.speed < vmax) p.speed = Math.min(vmax, p.speed + (boosting ? 34 : p.air ? 2 : 10 * Math.cos(p.a) * (tuck ? 1.15 : 1)) * dt);
     else p.speed -= (p.speed - vmax) * Math.min(1, (inp.d ? 2.4 : 1.2) * dt);
     if (!p.air) p.speed = Math.max(0, p.speed - Math.abs(p.a) * 2.2 * dt);
     p.x += (Math.sin(p.a) * p.speed + p.bx) * dt; p.bx *= Math.exp(-3.5 * dt); p.z -= Math.cos(p.a) * p.speed * dt;
@@ -472,6 +503,10 @@ function stepPlayer(p, dt) {
     }
     if (p.air) { p.vy -= 23 * dt; p.y += p.vy * dt; if (p.y <= g) { p.y = g; p.air = false; p.vy = 0; burst(p.x, p.y, p.z, 14, 6, -p.speed * .5); } }
     p.prevG = g;
+    // booster pads
+    if (!p.air) { const ci = Math.floor(-p.z / CHUNK);
+      for (let k = ci - 1; k <= ci + 1; k++) { const c = chunks.get(k); if (!c) continue;
+        for (const pd of c.pads) if (pd !== p.lastPad && Math.abs(p.x - pd.x) < 1.9 && Math.abs(p.z - pd.z) < 2.9) { p.lastPad = pd; p.boostT = Math.max(p.boostT, 1.9); p.speed += 7; say(p, 'BOOST!', .7); if (!p.ai) sweep(280, 900, .3, 'sawtooth', .12); burst(p.x, .2, p.z, 16, 7, -p.speed * .6); } } }
     // collisions
     if (p.inv <= 0) {
       const ci = Math.floor(-p.z / CHUNK);
@@ -480,7 +515,7 @@ function stepPlayer(p, dt) {
     }
     if (Math.abs(p.x) > HALF_W + 7) { p.x = Math.sign(p.x) * (HALF_W + 6); crash(p); }
     // spray
-    if (!p.air && p.speed > 8) { const n = (Math.abs(p.a) * 55 + 5) * dt, k = Math.floor(n) + (Math.random() < n % 1 ? 1 : 0);
+    if (!p.air && p.speed > 8) { const n = (Math.abs(p.a) * 55 + 5 + (p.boostT > 0 ? 70 : 0)) * dt, k = Math.floor(n) + (Math.random() < n % 1 ? 1 : 0);
       for (let i = 0; i < k; i++) emit(p.x + (Math.random() - .5) * .6, .1, p.z + .7, -Math.sign(p.a) * (2 + Math.random() * 5) * Math.min(1, Math.abs(p.a) * 3) + (Math.random() - .5) * 2, 1 + Math.random() * 3.5, -p.speed * .55, .1 + Math.random() * .22, .35 + Math.random() * .35); }
   }
   // avalanche
@@ -493,7 +528,7 @@ function stepPlayer(p, dt) {
   } else p.avD = -p.z - MAX_GAP;
 }
 /* ---------- bumping ---------- */
-const BUMP_R = 1.15;
+const BUMP_R = 1.5, BLAST_R = 9;
 const canBump = p => p.alive && p.stun <= 0 && !(p.inv > 0) && !p.ai;
 function applyBump(p, nx, nz, J) { // n points from p to the other skier: p is shoved away from them
   p.bx -= nx * J; p.speed = Math.max(4, p.speed + nz * J * .5); p.a = clamp(p.a - nx * .3, -.88, .88);
@@ -501,7 +536,7 @@ function applyBump(p, nx, nz, J) { // n points from p to the other skier: p is s
 }
 function bumpJ(p, nx, nz, ovx, ovz) { // equal-mass bounce: whoever is charging in passes their sideways speed on
   const closing = (Math.sin(p.a) * p.speed + p.bx - ovx) * nx + (-Math.cos(p.a) * p.speed - ovz) * nz;
-  return clamp(closing * .9, 3.5, 14);
+  return clamp(closing * .9, 4.5, 14);
 }
 function bumpFx(x, y, z, sp) { burst(x, y + .8, z, 10, 5, -sp * .5); if (actx) { const o = actx.createOscillator(), g = actx.createGain(); o.type = 'triangle'; o.frequency.setValueAtTime(240, actx.currentTime); o.frequency.exponentialRampToValueAtTime(80, actx.currentTime + .12); g.gain.setValueAtTime(.35, actx.currentTime); g.gain.exponentialRampToValueAtTime(.001, actx.currentTime + .15); o.connect(g); g.connect(master); o.start(); o.stop(actx.currentTime + .16); } }
 function bumpLocal() { // split-screen: both skiers are simulated here
@@ -528,6 +563,23 @@ function bumpGhosts() { // live play: I only move myself; the other page does th
     net.bump = { to: peer, k: ++net.bumpK, j: +J.toFixed(1) }; pushPresence();
   }
 }
+/* ---------- abilities ---------- */
+const AB = { jump: { cd: 2.5, label: 'Jump' }, turbo: { cd: 8, label: 'Turbo' }, blast: { cd: 10, label: 'Blast' } };
+function blastFx(x, y, z, sp) { for (let i = 0; i < 40; i++) { const t = i / 40 * 6.283; emit(x + Math.cos(t), y + .5, z + Math.sin(t), Math.cos(t) * 15, 2 + Math.random() * 3, Math.sin(t) * 15 - sp * .8, .22 + Math.random() * .2, .45 + Math.random() * .2); } sweep(520, 90, .35, 'square', .16); thud(); }
+function hitByBlast(o, sx, sz) { // shoved sideways and slowed, harder the closer the blast
+  if (!o || !canBump(o)) return; const dx = o.x - sx, d = Math.hypot(dx, o.z - sz); if (d > BLAST_R) return;
+  const f = 1 - d / BLAST_R * .5, s = Math.abs(dx) > .25 ? Math.sign(dx) : (Math.random() < .5 ? -1 : 1);
+  o.bx += s * 17 * f; o.speed *= 1 - .25 * f; o.a = clamp(o.a + s * .35, -.88, .88); o.shake = Math.max(o.shake, .5); o.bumpCd = .35; say(o, 'BLASTED!', .7);
+}
+function useAbility(p, name) {
+  if (state !== 'run' || !p || !AB[name] || !p.alive || p.ai || p.stun > 0 || p.cd[name] > 0) return;
+  if (name === 'jump') { if (p.air) return; p.air = true; p.vy = 10.5; burst(p.x, p.y, p.z, 8, 4, -p.speed * .5); sweep(300, 620, .16, 'triangle', .2); }
+  else if (name === 'turbo') { p.boostT = Math.max(p.boostT, 1.7); p.speed += 6; say(p, 'TURBO!', .6); sweep(220, 1000, .4, 'sawtooth', .12); }
+  else { say(p, 'BLAST!', .6); blastFx(p.x, p.y, p.z, p.speed);
+    if (players.length === 2) hitByBlast(players[1 - p.idx], p.x, p.z);
+    else if (mode === 'online') { net.ab = { k: ++net.abK, t: 'blast' }; pushPresence(); } }
+  p.cd[name] = AB[name].cd;
+}
 function poseSkier(p, dt) {
   const m = p.mesh, body = m.userData.body;
   m.position.set(p.x, p.y, p.z); m.rotation.y = -p.a; m.rotation.z = -p.a * .55;
@@ -535,35 +587,62 @@ function poseSkier(p, dt) {
   else { const tuck = p.input.u && !p.input.d && p.alive; body.rotation.x = lerp(body.rotation.x % (Math.PI * 2) || 0, tuck ? -.35 : (p.air ? .18 : 0), Math.min(1, dt * 10)); body.position.y = lerp(body.position.y, 0, Math.min(1, dt * 10)); body.scale.y = lerp(body.scale.y, tuck ? .78 : 1, Math.min(1, dt * 10)); }
   m.visible = p.alive ? !(p.inv > 0 && p.inv < 10 && Math.floor(p.inv * 12) % 2 === 0) : (-p.z - p.avD > -6);
 }
+/* ---------- spectating ---------- */
+function specTarget(p) { // once buried, and after the whiteout has hidden the cut, your view rides with whoever is still skiing
+  if (p.alive || p.ai || (state !== 'run' && state !== 'over') || T - p.outT < 1.4) return null;
+  if (players.length === 2) { const o = players[1 - p.idx]; return o.alive ? o : null; }
+  if (mode === 'online') {
+    if (p.spec && p.spec.alive && ghosts.get(p.specId) === p.spec) return p.spec;
+    let best = null, id = null; for (const [k, g] of ghosts) if (g.alive && (!best || g.d > best.d)) { best = g; id = k; }
+    p.spec = best; p.specId = id; return best;
+  }
+  return null;
+}
+function canFinish() { if (state !== 'run') return false; if (players.length === 2) return players.some(p => !p.alive); return mode === 'online' && (!players[0].alive || net.won); }
+function finishRound() { if (!canFinish()) return; overDelay = 0; endRound(); pushPresence(); }
 function updateCam(p, dt) {
-  const gap = -p.z - p.avD, cam = p.cam;
-  p.camBack = lerp(p.camBack, p.alive ? clamp(gap - 1.5, 4.5, 9) : 9, Math.min(1, dt * 3));
-  p.camX = lerp(p.camX, p.x - Math.sin(p.a) * 1.5, Math.min(1, dt * 7));
+  const t = p.view || p, gap = -t.z - t.avD, cam = p.cam; // t is the skier this view shows: yourself, or whoever you are spectating
+  p.camBack = lerp(p.camBack, t.alive ? clamp(gap - 1.5, 4.5, 9) : 9, Math.min(1, dt * 3));
+  p.camX = lerp(p.camX, t.x - Math.sin(t.a) * 1.5, Math.min(1, dt * 7));
   const close = p.ai ? 0 : clamp(1 - gap / 45, 0, 1);
-  p.shake = Math.max(0, p.shake - dt); const sh = p.shake * .9 + close * .22 * (p.alive ? 1 : 0);
-  cam.position.set(p.camX + (Math.random() - .5) * sh, p.y * .6 + 4.4 + (Math.random() - .5) * sh, p.z + p.camBack);
-  _v.set(lerp(p.camX, p.x, .5) + Math.sin(p.a) * 5, p.y * .5 + 1.4, p.z - 15); world.localToWorld(_v); cam.lookAt(_v);
-  const fov = 60 + p.speed * .34; if (Math.abs(cam.fov - fov) > .05) { cam.fov = lerp(cam.fov, fov, Math.min(1, dt * 4)); }
+  p.shake = Math.max(0, p.shake - dt); const sh = p.shake * .9 + close * .22 * (t.alive ? 1 : 0);
+  cam.position.set(p.camX + (Math.random() - .5) * sh, t.y * .6 + 4.4 + (Math.random() - .5) * sh, t.z + p.camBack);
+  _v.set(lerp(p.camX, t.x, .5) + Math.sin(t.a) * 5, t.y * .5 + 1.4, t.z - 15); world.localToWorld(_v); cam.lookAt(_v);
+  const fov = 60 + t.speed * .34; if (Math.abs(cam.fov - fov) > .05) { cam.fov = lerp(cam.fov, fov, Math.min(1, dt * 4)); }
 }
 
 /* ---------- HUD ---------- */
 const hud = $('hud');
 function makeHud(p) {
   const root = document.createElement('div'); root.className = 'view';
-  root.innerHTML = '<div class="white"></div><div class="flood"></div><div class="tag"><span class="who"></span><span class="dist">0<small>m</small></span><span class="rival"></span></div><div class="spd">0<small>KM/H</small></div><div class="gap"><div class="lbl"><span>AVALANCHE</span><span class="gm"></span></div><div class="bar"><div class="fill"></div></div></div><div class="msg"></div>';
+  root.innerHTML = '<div class="white"></div><div class="flood"></div><div class="tag"><span class="who"></span><span class="dist">0<small>m</small></span><span class="rival"></span></div><div class="spd">0<small>KM/H</small></div><div class="spec" style="display:none"><span></span><button type="button"><kbd>Enter</kbd>Finish</button></div><div class="abil"></div><div class="gap"><div class="lbl"><span>AVALANCHE</span><span class="gm"></span></div><div class="bar"><div class="fill"></div></div></div><div class="msg"></div>';
   const q = s => root.querySelector(s);
   q('.who').textContent = p.name; q('.who').style.background = CSS_COL[p.colorIdx];
   hud.appendChild(root);
-  p.hud = { root, white: q('.white'), flood: q('.flood'), dist: q('.dist'), rival: q('.rival'), spd: q('.spd'), gap: q('.gap'), gm: q('.gm'), fill: q('.fill'), msg: q('.msg'), lastD: -1, lastS: -1, lastG: -1 };
+  p.hud = { root, who: q('.who'), abil: q('.abil'), spec: q('.spec'), specTxt: q('.spec span'), lastWho: p.name, lastAlive: true, lastHint: '', white: q('.white'), flood: q('.flood'), dist: q('.dist'), rival: q('.rival'), spd: q('.spd'), gap: q('.gap'), gm: q('.gm'), fill: q('.fill'), msg: q('.msg'), lastD: -1, lastS: -1, lastG: -1, ab: {} };
+  q('.spec button').addEventListener('click', finishRound);
+  const keyNames = players.length === 2 && p.idx === 1 ? ['/', '.', ','] : ['Space', 'E', 'Q'];
+  ['jump', 'turbo', 'blast'].forEach((id, i) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'ab ready'; b.innerHTML = '<i></i><kbd></kbd><span></span>';
+    b.querySelector('kbd').textContent = keyNames[i]; b.querySelector('span').textContent = AB[id].label;
+    b.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); useAbility(p, id); });
+    q('.abil').appendChild(b); p.hud.ab[id] = { el: b, fill: b.querySelector('i'), last: 0 }; });
 }
 function updateHud(p, dt) {
-  const h = p.hud; if (!h) return;
-  const d = Math.max(0, Math.floor(-p.z - 4)), s = Math.round(p.speed * 3.6), gap = Math.max(0, -p.z - p.avD), gi = Math.round(gap);
+  const h = p.hud; if (!h) return; const t = p.view || p, watching = t !== p;
+  const d = Math.max(0, Math.floor(-t.z - 4)), s = Math.round(t.speed * 3.6), gap = Math.max(0, -t.z - t.avD), gi = Math.round(gap);
+  const who = watching ? 'Watching ' + t.name : p.name; if (who !== h.lastWho) { h.lastWho = who; h.who.textContent = who; h.who.style.background = CSS_COL[(watching ? t : p).colorIdx]; }
+  if (p.alive !== h.lastAlive) { h.lastAlive = p.alive; h.abil.style.display = p.alive ? '' : 'none'; }
+  let hint = '';
+  if (state === 'run') { if (watching) hint = 'Spectating';
+    else if (players.length === 2) { const o = players[1 - p.idx]; if (p.alive && !o.alive) hint = o.name + ' is out: you win!'; }
+    else if (mode === 'online' && p.alive && net.won) hint = 'You win! Keep going for distance'; }
+  if (hint !== h.lastHint) { h.lastHint = hint; h.spec.style.display = hint ? '' : 'none'; h.specTxt.textContent = hint; }
   if (d !== h.lastD) { h.dist.firstChild.nodeValue = d; h.lastD = d; }
   if (s !== h.lastS) { h.spd.firstChild.nodeValue = s; h.lastS = s; }
   if (gi !== h.lastG) { h.gm.textContent = gi + ' m'; h.fill.style.transform = 'scaleX(' + clamp(gap / MAX_GAP, 0, 1).toFixed(3) + ')'; h.gap.classList.toggle('danger', gap < 30); h.lastG = gi; }
+  for (const id in h.ab) { const a = h.ab[id], f = Math.ceil(p.cd[id] / AB[id].cd * 24); if (f !== a.last) { a.last = f; a.fill.style.transform = 'scaleY(' + (f / 24).toFixed(3) + ')'; a.el.classList.toggle('ready', f === 0); } }
   h.white.style.opacity = clamp(1 - gap / 40, 0, 1).toFixed(2);
-  h.flood.style.opacity = p.alive ? 0 : clamp((T - p.outT) * 1.1, 0, .92).toFixed(2);
+  h.flood.style.opacity = (p.alive ? 0 : watching ? clamp(.92 - (T - p.specAt) * 1.6, 0, .92) : clamp((T - p.outT) * 1.1, 0, .92)).toFixed(2);
   if (p.msgT > 0) { p.msgT -= dt; if (p.msgT <= 0) h.msg.style.opacity = 0; }
 }
 let views = [];
@@ -604,9 +683,10 @@ function endRound() {
   const t = $('overTitle'), sub = $('overSub'), sc = $('overScore');
   $('bAgain').textContent = mode === 'online' ? 'Race again' : 'Go again'; $('overTip').classList.toggle('hidden', mode === 'online');
   if (mode === 'split') {
-    const [a, b] = players; let w = a.alive && !b.alive ? 0 : b.alive && !a.alive ? 1 : (distOf(a) === distOf(b) ? -1 : distOf(a) > distOf(b) ? 0 : 1);
-    if (w >= 0) { wins[w]++; t.textContent = players[w].name.toUpperCase() + ' SURVIVES!'; t.style.color = CSS_COL[players[w].colorIdx]; sub.textContent = players[1 - w].name + ' was swallowed by the avalanche.'; }
-    else { t.textContent = 'DEAD HEAT!'; t.style.color = ''; sub.textContent = 'Both buried at the same spot.'; }
+    const [a, b] = players; // whoever lasted longer wins: still skiing beats buried, otherwise the later burial
+    const w = a.alive !== b.alive ? (a.alive ? 0 : 1) : a.alive ? (distOf(a) === distOf(b) ? -1 : distOf(a) > distOf(b) ? 0 : 1) : (a.outT === b.outT ? -1 : a.outT > b.outT ? 0 : 1);
+    if (w >= 0) { wins[w]++; t.textContent = players[w].name.toUpperCase() + (players[w].alive ? ' SURVIVES!' : ' WINS!'); t.style.color = CSS_COL[players[w].colorIdx]; sub.textContent = players[1 - w].name + ' was buried first.'; }
+    else { t.textContent = 'DEAD HEAT!'; t.style.color = ''; sub.textContent = 'Too close to call.'; }
     fillList($('overList'), players.map((p, i) => ({ name: p.name, status: distOf(p) + ' m', win: i === w })));
     sc.textContent = 'Match score   ' + wins[0] + ' : ' + wins[1];
   } else if (mode === 'solo') {
@@ -619,7 +699,7 @@ function endRound() {
 
 /* ---------- live play over the room ---------- */
 let room = null, roomState = window.claude && window.claude.use ? 'pending' : 'none';
-const net = { round: 0, hadRivals: false, bump: null, bumpK: 0, nick: (store.get('pp_nick') || 'Skier ' + (100 + Math.floor(Math.random() * 900))).slice(0, 16), inLobby: false, pushT: 0, overT: 0, result: '' };
+const net = { round: 0, hadRivals: false, won: false, bump: null, bumpK: 0, ab: null, abK: 0, nick: (store.get('pp_nick') || 'Skier ' + (100 + Math.floor(Math.random() * 900))).slice(0, 16), inLobby: false, pushT: 0, overT: 0, result: '' };
 $('nick').value = net.nick;
 const num = (v, d) => (typeof v === 'number' && isFinite(v)) ? v : d;
 /* direct browser-to-browser play, used wherever the page is not hosted on claude.ai */
@@ -679,22 +759,23 @@ function sources() { // [id, reported state, last heard] for every other player'
 function rivals() { // other players and what they report: untrusted, so every field is checked
   const out = [], now = Date.now();
   for (const [peer, s, at] of sources()) { if (!s || typeof s !== 'object') continue;
-    out.push({ peer, n: String(s.n == null ? 'Skier' : s.n).slice(0, 16), lobby: !!s.lobby, r: num(s.r, 0), seed: num(s.seed, 0), ph: String(s.ph || ''), x: clamp(num(s.x, 0), -60, 60), d: num(s.d, 0), a: clamp(num(s.a, 0), -1, 1), y: clamp(num(s.y, 0), 0, 30), sp: clamp(num(s.sp, 0), 0, 80), t: num(s.t, 0), iv: !!s.iv,
-      b: s.b && typeof s.b === 'object' ? { to: String(s.b.to), k: num(s.b.k, 0), j: clamp(num(s.b.j, 4), 3.5, 14) } : null, fresh: now - at < 6000 }); }
+    out.push({ peer, n: String(s.n == null ? 'Skier' : s.n).slice(0, 16), lobby: !!s.lobby, r: num(s.r, 0), seed: num(s.seed, 0), ph: String(s.ph || ''), x: clamp(num(s.x, 0), -60, 60), d: num(s.d, 0), a: clamp(num(s.a, 0), -1, 1), y: clamp(num(s.y, 0), 0, 30), sp: clamp(num(s.sp, 0), 0, 80), t: num(s.t, 0), iv: !!s.iv, gp: clamp(num(s.gp, 100), -60, 100),
+      b: s.b && typeof s.b === 'object' ? { to: String(s.b.to), k: num(s.b.k, 0), j: clamp(num(s.b.j, 4), 3.5, 14) } : null,
+      ab: s.ab && typeof s.ab === 'object' ? { k: num(s.ab.k, 0), t: String(s.ab.t) } : null, fresh: now - at < 6000 }); }
   return out;
 }
 function myPeer() { if (room) { for (const pr of room.peers()) if (pr.sameTab) return pr.peer; return null; } return p2p.on ? p2p.id || null : null; }
 function skiState() {
   const p = players[0], on = !!p && mode === 'online' && (state === 'count' || state === 'run' || state === 'over');
-  return { n: net.nick, lobby: net.inLobby ? 1 : 0, r: net.round, seed, ph: !on ? 'idle' : state === 'count' ? 'count' : (p.alive ? 'run' : 'out'),
-    x: on ? +p.x.toFixed(2) : 0, d: on ? +(-p.z).toFixed(1) : 0, a: on ? +p.a.toFixed(2) : 0, y: on ? +p.y.toFixed(2) : 0, sp: on ? +p.speed.toFixed(1) : 0, t: on ? +p.outT.toFixed(2) : 0, iv: on && (p.stun > 0 || p.inv > 0) ? 1 : 0, b: net.bump };
+  return { n: net.nick, lobby: net.inLobby ? 1 : 0, r: net.round, seed, ph: !on ? 'idle' : state === 'count' ? 'count' : !p.alive ? 'out' : state === 'over' ? 'done' : 'run', gp: on ? +(-p.z - p.avD).toFixed(1) : 0,
+    x: on ? +p.x.toFixed(2) : 0, d: on ? +(-p.z).toFixed(1) : 0, a: on ? +p.a.toFixed(2) : 0, y: on ? +p.y.toFixed(2) : 0, sp: on ? +p.speed.toFixed(1) : 0, t: on ? +p.outT.toFixed(2) : 0, iv: on && (p.stun > 0 || p.inv > 0) ? 1 : 0, b: net.bump, ab: net.ab };
 }
 function pushPresence() {
   if (room) room.presence({ ski: skiState() }).catch(() => {});
   else if (p2p.on && p2p.status === 'ok') { const msg = { t: 's', id: p2p.id, ski: skiState() }; for (const c of p2p.conns.values()) p2pSend(c, msg); }
 }
 function beginOnline(round, sd) {
-  net.round = round; net.hadRivals = false; net.inLobby = true; net.result = '';
+  net.round = round; net.hadRivals = false; net.won = false; net.inLobby = true; net.result = '';
   setupRound('online', sd, [{ name: net.nick, color: 0, x: 0 }]); const ids = [];
   if (room) { for (const pr of room.peers()) if (pr.kind === 'viewer') ids.push(pr.peer); } else if (p2p.on) { ids.push(p2p.id); for (const [id] of sources()) ids.push(id); }
   ids.sort();
@@ -728,36 +809,42 @@ function openLobby(auto) {
 }
 function renderOnlineOver() {
   const me = players[0], rs = rivals().filter(o => o.r === net.round && o.ph !== 'idle'), t = $('overTitle'), sub = $('overSub');
-  const rows = [{ name: net.nick + ' (you)', alive: me.alive, t: me.alive ? 1e9 : me.outT, d: distOf(me) }].concat(rs.map(o => ({ name: o.n, alive: o.ph !== 'out' && o.fresh, t: o.ph === 'out' ? o.t : (o.fresh ? 1e9 : 0), d: Math.max(0, Math.floor(o.d - 4)) })));
+  const rows = [{ name: net.nick + ' (you)', skiing: false, t: me.alive ? 1e9 : me.outT, d: distOf(me) }].concat(rs.map(o => { const skiing = (o.ph === 'run' || o.ph === 'count') && o.fresh;
+    return { name: o.n, skiing, t: o.ph === 'out' ? o.t : (skiing || o.ph === 'done') ? 1e9 : 0, d: Math.max(0, Math.floor(o.d - 4)) }; }));
   rows.sort((a, b) => b.t - a.t || b.d - a.d);
-  const iWon = rows[0].name === net.nick + ' (you)' && rows.length > 1, pending = !me.alive && rows.some(r => r.alive);
+  const iWon = rows[0].name === net.nick + ' (you)' && rows.length > 1, pending = !me.alive && rows.some(r => r.skiing);
   t.style.color = '';
   if (rows.length === 1) { t.textContent = 'BURIED!'; sub.textContent = 'You made it ' + distOf(me) + ' m.'; }
-  else if (iWon) { t.textContent = 'YOU SURVIVE!'; t.style.color = CSS_COL[0]; sub.textContent = 'Everyone else is under the snow.'; }
+  else if (iWon) { t.textContent = me.alive ? 'YOU SURVIVE!' : 'YOU WIN!'; t.style.color = CSS_COL[0]; sub.textContent = me.alive ? 'Everyone else is under the snow.' : 'You outlasted everyone.'; }
   else { t.textContent = 'BURIED!'; sub.textContent = pending ? rows[0].name + ' is still skiing…' : rows[0].name + ' outlasted you.'; }
-  fillList($('overList'), rows.map((r, i) => ({ name: r.name, status: (r.alive && pending ? 'skiing · ' : '') + r.d + ' m', win: i === 0 && rows.length > 1 && !pending })));
+  fillList($('overList'), rows.map((r, i) => ({ name: r.name, status: (r.skiing ? 'skiing · ' : '') + r.d + ' m', win: i === 0 && rows.length > 1 && !pending })));
 }
 function updateGhosts(dt) {
-  const rs = mode === 'online' && (state === 'run' || state === 'count' || state === 'over') ? rivals().filter(o => o.r === net.round && (o.ph === 'run' || o.ph === 'count' || o.ph === 'out')) : [];
+  const rs = mode === 'online' && (state === 'run' || state === 'count' || state === 'over') ? rivals().filter(o => o.r === net.round && (o.ph === 'run' || o.ph === 'count' || o.ph === 'out' || o.ph === 'done')) : [];
   const seen = new Set(); let i = 0;
   for (const o of rs) { seen.add(o.peer); i++;
     let g = ghosts.get(o.peer);
-    if (!g) { const ci = 1 + (i - 1) % 5; g = { mesh: makeSkier(COLORS[ci]), x: o.x, d: o.d, y: o.y, a: o.a, sp: o.sp, td: o.d, since: 0, name: o.n, cd: 0, live: false, seenK: o.b ? o.b.k : 0 }; g.mesh.add(makeLabel(o.n, CSS_COL[ci])); world.add(g.mesh); ghosts.set(o.peer, g); }
-    if (g.lastD !== o.d || g.lastX !== o.x) { g.td = o.d; g.lastD = o.d; g.lastX = o.x; g.since = 0; } else if (o.ph === 'run' && (g.since += dt) < .6) g.td += o.sp * Math.cos(o.a) * dt; // coast briefly between updates, never run away
-    const k = Math.min(1, dt * 8); g.x = lerp(g.x, o.x, k); g.d = lerp(g.d, g.td, k); g.y = lerp(g.y, o.y, k); g.a = lerp(g.a, o.a, k);
+    if (!g) { const ci = 1 + (i - 1) % 5; g = { mesh: makeSkier(COLORS[ci]), colorIdx: ci, x: o.x, d: o.d, y: o.y, a: o.a, sp: o.sp, td: o.d, since: 0, name: o.n, cd: 0, live: false, seenK: o.b ? o.b.k : 0, seenA: o.ab ? o.ab.k : 0 }; g.mesh.add(makeLabel(o.n, CSS_COL[ci])); world.add(g.mesh); ghosts.set(o.peer, g); }
+    if (g.lastD !== o.d || g.lastX !== o.x) { g.lastD = o.d; g.lastX = o.x; g.since = 0; } else g.since += dt;
+    // show them where they are now, not where they were: carry the last report forward at their speed (never more than half a second)
+    const run = o.ph === 'run', lead = run ? Math.min(g.since + .07, .5) : 0, vx = Math.sin(o.a) * o.sp, vd = Math.cos(o.a) * o.sp;
+    if (run && g.since < .5) { g.x += vx * dt; g.d += vd * dt; }
+    const k = Math.min(1, dt * 10); g.x = lerp(g.x, o.x + vx * lead, k); g.d = lerp(g.d, o.d + vd * lead, k); g.y = lerp(g.y, o.y, Math.min(1, dt * 14)); g.a = lerp(g.a, o.a, k);
+    if (o.ab && o.ab.k !== g.seenA) { g.seenA = o.ab.k; if (o.ab.t === 'blast' && state === 'run') { blastFx(g.x, g.y, -g.d, o.sp); hitByBlast(players[0], g.x, -g.d); } }
     g.sp = o.sp; g.cd = Math.max(0, g.cd - dt); g.live = o.ph === 'run' && !o.iv && o.fresh;
+    g.z = -g.d; g.speed = o.sp; g.avD = g.d - o.gp; g.alive = o.ph === 'run' && o.fresh; g.name = o.n; // enough for a spectator's camera and HUD to follow them
     if (o.b && o.b.k !== g.seenK) { g.seenK = o.b.k; const me = players[0]; // they felt a bump with me that I may have missed
       if (o.b.to === myPeer() && state === 'run' && g.cd <= 0 && canBump(me)) { const dx = g.x - me.x, dz = -g.d - me.z, d = Math.hypot(dx, dz);
-        if (d > 1e-3 && d < 6) { applyBump(me, dx / d, dz / d, o.b.j); g.cd = .5; bumpFx(me.x, me.y, me.z, me.speed); } } }
-    g.mesh.position.set(g.x, g.y, -g.d); g.mesh.rotation.y = -g.a; g.mesh.rotation.z = -g.a * .55; g.mesh.visible = o.ph !== 'out' && o.fresh && !(o.iv && Math.floor(clock * 12) % 2 === 0);
+        if (d > 1e-3 && d < 9) { applyBump(me, dx / d, dz / d, o.b.j); g.cd = .5; bumpFx(me.x, me.y, me.z, me.speed); } } }
+    g.mesh.position.set(g.x, g.y, -g.d); g.mesh.rotation.y = -g.a; g.mesh.rotation.z = -g.a * .55; g.mesh.visible = (o.ph === 'run' || o.ph === 'count') && o.fresh && !(o.iv && Math.floor(clock * 12) % 2 === 0);
   }
   for (const [k, g] of ghosts) if (!seen.has(k)) { world.remove(g.mesh); ghosts.delete(k); }
   if (mode === 'online' && state === 'run') {
     const me = players[0], active = rs.filter(o => o.fresh);
     if (active.length) net.hadRivals = true;
-    let best = null; for (const o of active) if (o.ph !== 'out' && (!best || Math.abs(o.d + me.z) < Math.abs(best.d + me.z))) best = o;
-    if (me.hud) { const dd = best ? Math.round(best.d + me.z) : 0; me.hud.rival.textContent = best ? best.n + (dd >= 0 ? ' +' + dd + ' m ahead' : ' ' + (-dd) + ' m behind') : ''; }
-    if (me.alive && T > 4 && net.hadRivals && !rs.some(o => o.fresh && o.ph !== 'out')) { overDelay = overDelay || 1.2; }
+    let best = null; for (const o of active) if (o.ph === 'run' && (!best || Math.abs(o.d + me.z) < Math.abs(best.d + me.z))) best = o;
+    if (me.hud) { const dd = best ? Math.round(best.d + me.z) : 0; me.hud.rival.textContent = best && me.alive ? best.n + (dd >= 0 ? ' +' + dd + ' m ahead' : ' ' + (-dd) + ' m behind') : ''; }
+    if (me.alive && !net.won && T > 4 && net.hadRivals && !rs.some(o => o.fresh && (o.ph === 'run' || o.ph === 'count'))) { net.won = true; say(me, 'YOU WIN!', 2); } // keep skiing so the others have something to watch
     bumpGhosts();
   }
 }
@@ -768,11 +855,14 @@ if (roomState === 'pending') window.claude.use('room').then(r => {
 
 /* ---------- input ---------- */
 const keys = {};
-const GAME_KEYS = ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'KeyA', 'KeyD', 'KeyW', 'KeyS', 'Space'];
+const GAME_KEYS = ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'KeyA', 'KeyD', 'KeyW', 'KeyS', 'Space', 'KeyQ', 'KeyE', 'Slash', 'Period', 'Comma'];
+const AB_KEYS = { Space: [0, 'jump'], KeyE: [0, 'turbo'], KeyQ: [0, 'blast'], Slash: [1, 'jump'], Period: [1, 'turbo'], Comma: [1, 'blast'] };
 window.addEventListener('keydown', e => {
   if (e.target && e.target.tagName === 'INPUT') return;
   keys[e.code] = true; if (GAME_KEYS.includes(e.code)) e.preventDefault();
+  if (AB_KEYS[e.code] && !e.repeat && state === 'run') useAbility(players.length === 2 ? players[AB_KEYS[e.code][0]] : players[0], AB_KEYS[e.code][1]);
   if ((e.code === 'Space' || e.code === 'Enter') && state === 'over' && !e.repeat) $('bAgain').click();
+  else if (e.code === 'Enter' && !e.repeat) finishRound();
   if (e.code === 'Escape' && state !== 'menu') toMenu();
 });
 window.addEventListener('keyup', e => { keys[e.code] = false; });
@@ -829,14 +919,14 @@ function update(dt) {
     if (goShown && T > .9) { goShown = false; show('count', false); }
     if (state === 'run') {
       bumpLocal();
-      if (!overDelay && mode !== 'online' && players.some(p => !p.alive)) overDelay = 1.7;
-      if (!overDelay && mode === 'online' && !players[0].alive) overDelay = 1.7;
+      if (!overDelay && mode !== 'online' && players.every(p => !p.alive)) overDelay = 1.7; // a buried player spectates until the last skier is caught
+      if (!overDelay && mode === 'online' && !players[0].alive && T - players[0].outT > 1.2 && ![...ghosts.values()].some(g => g.alive)) overDelay = .6;
       if (overDelay) { overDelay -= dt; if (overDelay <= 0) { overDelay = 0; endRound(); pushPresence(); } }
     }
   } else if (state === 'over') { T += dt; for (const p of players) if (!p.alive) p.avD += 30 * dt; }
-  for (const p of players) { poseSkier(p, dt); updateCam(p, dt); updateHud(p, dt); }
-  updateGhosts(dt); updateParts(dt); ensureChunks(players);
-  if (mode === 'online') { net.pushT -= dt; if (net.pushT <= 0) { net.pushT = .1; if (state !== 'menu') pushPresence(); } if (state === 'over') { net.overT -= dt; if (net.overT <= 0) { net.overT = .5; renderOnlineOver(); } } }
+  for (const p of players) { const v = specTarget(p); if (v && p.view !== v) { p.specAt = T; p.camX = v.x; } p.view = v || p; poseSkier(p, dt); updateCam(p, dt); updateHud(p, dt); }
+  updateGhosts(dt); updateParts(dt); ensureChunks(players.some(p => p.view !== p) ? players.concat(players.map(p => p.view)) : players);
+  if (mode === 'online') { net.pushT -= dt; if (net.pushT <= 0) { net.pushT = .05; if (state !== 'menu') pushPresence(); } if (state === 'over') { net.overT -= dt; if (net.overT <= 0) { net.overT = .5; renderOnlineOver(); } } }
   if (actx && windG) { let sp = 0, gap = 999; if (state === 'run') for (const p of players) { if (p.alive) sp = Math.max(sp, p.speed); gap = Math.min(gap, -p.z - p.avD); }
     const now = actx.currentTime; windG.gain.setTargetAtTime(Math.min(.3, sp / 190), now, .1); windF.frequency.setTargetAtTime(350 + sp * 22, now, .1); rumG.gain.setTargetAtTime(state === 'run' ? clamp(1 - gap / 70, 0, 1) * .9 : 0, now, .15); }
 }
@@ -849,7 +939,8 @@ function render() {
     ground.position.set(cx, 0, cz); groundTex.offset.set(cx / TILE, -cz / TILE);
     p.cam.updateMatrixWorld(true); p.cam.getWorldPosition(_v); mountains.position.copy(_v);
     placeSnow(p.cam.position.x, p.cam.position.y, p.cam.position.z, clock);
-    wall.position.set(p.x, 0, -p.avD); wall.visible = !p.ai;
+    padMat.color.setScalar(.72 + .28 * Math.sin(clock * 9));
+    const t = p.view || p; wall.position.set(t.x, 0, -t.avD); wall.visible = !p.ai;
     for (const b of blobs) { const u = b.userData; b.position.set(u.x, u.r * .35 + Math.sin(clock * 3 + u.ph) * 1.6, u.z + Math.cos(clock * 2.3 + u.ph) * 1.5); b.rotation.set(clock * 1.5 + u.ph, u.ph, clock + u.ph); }
     p.cam.updateProjectionMatrix();
     for (const q of players) if (q !== p && q.hud) q.mesh.visible = q.alive; // other split-screen skier
@@ -860,7 +951,7 @@ let last = performance.now();
 function frame(now) { const dt = Math.min(.05, (now - last) / 1000); last = now; update(dt); render(); requestAnimationFrame(frame); }
 toMenu(); requestAnimationFrame(frame);
 if (p2p.on && hashCode()) openLobby(true);
-window.__pp = { get state() { return state; }, get players() { return players; }, get T() { return T; }, step(n) { for (let i = 0; i < n; i++) update(1 / 60); }, _t: { ghosts, bumpGhosts, net, p2p, rivals, setState(s, m) { state = s; mode = m; } } };
+window.__pp = { get state() { return state; }, get players() { return players; }, get T() { return T; }, step(n) { for (let i = 0; i < n; i++) update(1 / 60); }, _t: { ghosts, bumpGhosts, net, p2p, rivals, useAbility, chunks, setState(s, m) { state = s; mode = m; } } };
 })();
 </script>
 </body>
