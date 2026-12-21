@@ -25,14 +25,19 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
 .tag .rival{font-weight:600;font-size:clamp(12px,1.4vw,16px);opacity:.85}
 .spd{position:absolute;right:14px;top:12px;text-align:right;font-weight:900;font-style:italic;font-size:clamp(22px,3.2vw,40px);line-height:1;text-shadow:0 1px 0 rgba(255,255,255,.6)}
 .spd small{display:block;font-size:.4em;font-weight:800;opacity:.7;letter-spacing:.1em}
-.gap{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);width:min(60%,420px)}
-.gap .lbl{display:flex;justify-content:space-between;font-weight:800;font-size:clamp(11px,1.3vw,14px);letter-spacing:.1em;margin-bottom:4px;text-shadow:0 1px 0 rgba(255,255,255,.7)}
-.gap .bar{height:12px;border-radius:8px;background:rgba(14,42,71,.22);overflow:hidden;box-shadow:inset 0 1px 2px rgba(0,0,0,.2)}
-.gap .fill{height:100%;width:100%;border-radius:8px;background:linear-gradient(90deg,#ff3b3b,#ffb02e 45%,#37d67a);transform-origin:left center}
-.gap.danger .lbl{color:#d81e1e;animation:pulse .45s infinite alternate}
+.gap{position:absolute;left:50%;top:var(--barTop,10px);transform:translateX(-50%);width:min(44%,460px)}
+.view.narrow .gap{width:min(90%,460px)}
+.gap .lbl{display:flex;justify-content:space-between;align-items:baseline;font-weight:900;font-style:italic;font-size:13px;letter-spacing:.08em;margin-bottom:4px;text-shadow:0 1px 0 rgba(255,255,255,.75)}
+.gap .gm{font-size:19px;letter-spacing:0}
+.gap .bar{position:relative;height:22px;border-radius:12px;background:linear-gradient(90deg,#37d67a,#ffb02e 55%,#ff3b3b);overflow:hidden;box-shadow:0 0 0 3px rgba(14,42,71,.8),inset 0 2px 3px rgba(0,0,0,.25)}
+.gap .fill{position:absolute;inset:0;background:linear-gradient(180deg,#fff,#cfe0f3);clip-path:polygon(0 0,calc(100% - 10px) 0,100% 20%,calc(100% - 8px) 42%,100% 66%,calc(100% - 9px) 100%,0 100%);transform:translateX(-100%);transition:transform .12s linear}
+.gap .chip{position:absolute;right:3px;top:3px;width:16px;height:16px;border-radius:50%;border:2px solid #fff}
+.gap.danger .bar{box-shadow:0 0 0 3px #ff3b3b,0 0 16px 3px rgba(255,59,59,.85);animation:shake .1s infinite alternate}
+.gap.danger .lbl{color:#d81e1e;animation:pulse .4s infinite alternate}
+@keyframes shake{from{margin-left:-2px}to{margin-left:2px}}
 @keyframes pulse{from{opacity:1}to{opacity:.45}}
-.msg{position:absolute;left:0;right:0;top:32%;text-align:center;font-weight:900;font-style:italic;font-size:clamp(30px,6vw,72px);color:#fff;-webkit-text-stroke:2px #0e2a47;paint-order:stroke fill;text-shadow:0 4px 0 rgba(14,42,71,.35);opacity:0;transition:opacity .15s}
-.spec{position:absolute;left:50%;top:54px;transform:translateX(-50%);display:flex;align-items:center;gap:10px;background:rgba(14,42,71,.84);color:#fff;border-radius:14px;padding:7px 8px 7px 14px;font-weight:800;font-size:clamp(12px,1.5vw,15px);white-space:nowrap;max-width:96%}
+.msg{position:absolute;left:0;right:0;top:42%;text-align:center;font-weight:900;font-style:italic;font-size:clamp(30px,6vw,72px);color:#fff;-webkit-text-stroke:2px #0e2a47;paint-order:stroke fill;text-shadow:0 4px 0 rgba(14,42,71,.35);opacity:0;transition:opacity .15s}
+.spec{position:absolute;left:50%;top:calc(var(--barTop,10px) + 56px);transform:translateX(-50%);display:flex;align-items:center;gap:10px;background:rgba(14,42,71,.84);color:#fff;border-radius:14px;padding:7px 8px 7px 14px;font-weight:800;font-size:clamp(12px,1.5vw,15px);white-space:nowrap;max-width:96%}
 .spec button{pointer-events:auto;border:0;border-radius:10px;background:#e5484d;color:#fff;font:800 13px Rubik,system-ui,sans-serif;padding:6px 10px;cursor:pointer;display:flex;align-items:center;gap:6px}
 .spec kbd{background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.45);border-bottom-width:2px;color:#fff}
 @media (pointer:coarse){.spec kbd{display:none}}
@@ -47,8 +52,7 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
 #count{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;font-weight:900;font-style:italic;font-size:clamp(90px,22vw,240px);color:#fff;-webkit-text-stroke:4px #0e2a47;paint-order:stroke fill;text-shadow:0 8px 0 rgba(14,42,71,.35)}
 #count span{display:inline-block;animation:pop .9s ease-out both}
 @keyframes pop{0%{transform:scale(2.2);opacity:0}25%{transform:scale(1);opacity:1}80%{opacity:1}100%{transform:scale(.8);opacity:0}}
-#topbtns{position:fixed;left:50%;top:8px;transform:translateX(-50%);display:flex;gap:8px;z-index:6}
-#topbtns.split{top:auto;bottom:8px}
+#topbtns{position:fixed;right:10px;bottom:10px;display:flex;gap:8px;z-index:6}
 #topbtns button{pointer-events:auto;border:0;border-radius:10px;background:rgba(14,42,71,.55);color:#fff;font:600 13px Rubik,system-ui,sans-serif;padding:6px 10px;cursor:pointer;white-space:nowrap}
 #topbtns button:hover{background:rgba(14,42,71,.8)}
 
@@ -615,11 +619,12 @@ function updateCam(p, dt) {
 const hud = $('hud');
 function makeHud(p) {
   const root = document.createElement('div'); root.className = 'view';
-  root.innerHTML = '<div class="white"></div><div class="flood"></div><div class="tag"><span class="who"></span><span class="dist">0<small>m</small></span><span class="rival"></span></div><div class="spd">0<small>KM/H</small></div><div class="spec" style="display:none"><span></span><button type="button"><kbd>Enter</kbd>Finish</button></div><div class="abil"></div><div class="gap"><div class="lbl"><span>AVALANCHE</span><span class="gm"></span></div><div class="bar"><div class="fill"></div></div></div><div class="msg"></div>';
+  root.innerHTML = '<div class="white"></div><div class="flood"></div><div class="tag"><span class="who"></span><span class="dist">0<small>m</small></span><span class="rival"></span></div><div class="spd">0<small>KM/H</small></div><div class="spec" style="display:none"><span></span><button type="button"><kbd>Enter</kbd>Finish</button></div><div class="abil"></div><div class="gap"><div class="lbl"><span class="gl">AVALANCHE</span><span class="gm"></span></div><div class="bar"><div class="fill"></div><div class="chip"></div></div></div><div class="msg"></div>';
   const q = s => root.querySelector(s);
   q('.who').textContent = p.name; q('.who').style.background = CSS_COL[p.colorIdx];
   hud.appendChild(root);
-  p.hud = { root, who: q('.who'), abil: q('.abil'), spec: q('.spec'), specTxt: q('.spec span'), lastWho: p.name, lastAlive: true, lastHint: '', white: q('.white'), flood: q('.flood'), dist: q('.dist'), rival: q('.rival'), spd: q('.spd'), gap: q('.gap'), gm: q('.gm'), fill: q('.fill'), msg: q('.msg'), lastD: -1, lastS: -1, lastG: -1, ab: {} };
+  q('.chip').style.background = CSS_COL[p.colorIdx];
+  p.hud = { root, tag: q('.tag'), gl: q('.gl'), chip: q('.chip'), lastDz: false, who: q('.who'), abil: q('.abil'), spec: q('.spec'), specTxt: q('.spec span'), lastWho: p.name, lastAlive: true, lastHint: '', white: q('.white'), flood: q('.flood'), dist: q('.dist'), rival: q('.rival'), spd: q('.spd'), gap: q('.gap'), gm: q('.gm'), fill: q('.fill'), msg: q('.msg'), lastD: -1, lastS: -1, lastG: -1, ab: {} };
   q('.spec button').addEventListener('click', finishRound);
   const keyNames = players.length === 2 && p.idx === 1 ? ['/', '.', ','] : ['Space', 'E', 'Q'];
   ['jump', 'turbo', 'blast'].forEach((id, i) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'ab ready'; b.innerHTML = '<i></i><kbd></kbd><span></span>';
@@ -630,7 +635,7 @@ function makeHud(p) {
 function updateHud(p, dt) {
   const h = p.hud; if (!h) return; const t = p.view || p, watching = t !== p;
   const d = Math.max(0, Math.floor(-t.z - 4)), s = Math.round(t.speed * 3.6), gap = Math.max(0, -t.z - t.avD), gi = Math.round(gap);
-  const who = watching ? 'Watching ' + t.name : p.name; if (who !== h.lastWho) { h.lastWho = who; h.who.textContent = who; h.who.style.background = CSS_COL[(watching ? t : p).colorIdx]; }
+  const who = watching ? 'Watching ' + t.name : p.name; if (who !== h.lastWho) { h.lastWho = who; h.who.textContent = who; h.who.style.background = h.chip.style.background = CSS_COL[(watching ? t : p).colorIdx]; }
   if (p.alive !== h.lastAlive) { h.lastAlive = p.alive; h.abil.style.display = p.alive ? '' : 'none'; }
   let hint = '';
   if (state === 'run') { if (watching) hint = 'Spectating';
@@ -639,7 +644,8 @@ function updateHud(p, dt) {
   if (hint !== h.lastHint) { h.lastHint = hint; h.spec.style.display = hint ? '' : 'none'; h.specTxt.textContent = hint; }
   if (d !== h.lastD) { h.dist.firstChild.nodeValue = d; h.lastD = d; }
   if (s !== h.lastS) { h.spd.firstChild.nodeValue = s; h.lastS = s; }
-  if (gi !== h.lastG) { h.gm.textContent = gi + ' m'; h.fill.style.transform = 'scaleX(' + clamp(gap / MAX_GAP, 0, 1).toFixed(3) + ')'; h.gap.classList.toggle('danger', gap < 30); h.lastG = gi; }
+  if (gi !== h.lastG) { h.gm.textContent = gi + ' m'; h.fill.style.transform = 'translateX(' + (-clamp(gap / MAX_GAP, 0, 1) * 100).toFixed(1) + '%)'; h.lastG = gi; // the snow slides in from the left; the dot on the right is the skier
+    const dz = gap < 30; if (dz !== h.lastDz) { h.lastDz = dz; h.gap.classList.toggle('danger', dz); h.gl.textContent = dz ? 'AVALANCHE CLOSE!' : 'AVALANCHE'; } }
   for (const id in h.ab) { const a = h.ab[id], f = Math.ceil(p.cd[id] / AB[id].cd * 24); if (f !== a.last) { a.last = f; a.fill.style.transform = 'scaleY(' + (f / 24).toFixed(3) + ')'; a.el.classList.toggle('ready', f === 0); } }
   h.white.style.opacity = clamp(1 - gap / 40, 0, 1).toFixed(2);
   h.flood.style.opacity = (p.alive ? 0 : watching ? clamp(.92 - (T - p.specAt) * 1.6, 0, .92) : clamp((T - p.outT) * 1.1, 0, .92)).toFixed(2);
@@ -654,8 +660,8 @@ function layout() {
     else { const h = Math.floor(H / 2); views = [{ x: 0, y: 0, w: W, h }, { x: 0, y: H - h, w: W, h }]; div.style.cssText = `left:0;top:${h - 2}px;width:100%;height:4px`; }
     div.classList.remove('hidden');
   } else { views = [{ x: 0, y: 0, w: W, h: H }]; div.classList.add('hidden'); }
-  $('topbtns').classList.toggle('split', players.length === 2 && W >= H * .9);
-  players.forEach((p, i) => { const v = views[i]; if (!v) return; p.cam.aspect = v.w / v.h; p.cam.updateProjectionMatrix(); if (p.hud) Object.assign(p.hud.root.style, { left: v.x + 'px', top: v.y + 'px', width: v.w + 'px', height: v.h + 'px' }); });
+  players.forEach((p, i) => { const v = views[i]; if (!v) return; p.cam.aspect = v.w / v.h; p.cam.updateProjectionMatrix(); if (!p.hud) return; const st = p.hud.root.style, narrow = v.w < 700; Object.assign(st, { left: v.x + 'px', top: v.y + 'px', width: v.w + 'px', height: v.h + 'px' });
+    p.hud.root.classList.toggle('narrow', narrow); st.setProperty('--barTop', narrow ? (p.hud.tag.offsetHeight + 24 + (mode === 'online' ? 18 : 0)) + 'px' : '10px'); }); // wide views fit the bar between name and speed; narrow ones put it underneath
 }
 window.addEventListener('resize', layout);
 
