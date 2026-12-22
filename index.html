@@ -121,7 +121,7 @@ ul.list li.win{background:#fff3c4}
       <div><b>Player 1</b><kbd>A</kbd><kbd>D</kbd> steer &nbsp; <kbd>W</kbd> tuck &nbsp; <kbd>S</kbd> brake<br><kbd>Space</kbd> jump &nbsp; <kbd>E</kbd> turbo &nbsp; <kbd>Q</kbd> blast &nbsp; <kbd>F</kbd> glide &nbsp; <kbd>R</kbd> rainbow</div>
       <div><b>Player 2</b><kbd>&larr;</kbd><kbd>&rarr;</kbd> steer &nbsp; <kbd>&uarr;</kbd> tuck &nbsp; <kbd>&darr;</kbd> brake<br><kbd>/</kbd> jump &nbsp; <kbd>.</kbd> turbo &nbsp; <kbd>,</kbd> blast &nbsp; <kbd>M</kbd> glide &nbsp; <kbd>N</kbd> rainbow</div>
     </div>
-    <p class="tip">Ski into the other player to bump them off line, or ram them from behind to knock them sideways and take their speed. <b>Jump</b> clears rocks and snowmen, <b>Turbo</b> is a burst of speed, <b>Blast</b> shoves a nearby rival sideways. Yellow arrow pads fire you forward. Rare golden gliders, marked by a beam of light, let you soar above the trees on feathered wings for a few seconds when you choose. Rarer still are rainbow skis: for five seconds you are unstoppable and at top speed, and anyone you touch wipes out. Whoever is at the back gets extra speed and shrugs off crashes faster. Everyone is chased by the same avalanche, so being in front keeps you safer. Trees always stop you, and every crash lets the avalanche catch up. Buried first? You ride along as a spectator until the round ends. On a phone or tablet: hold the left or right side of the screen to steer, both sides to tuck, and tap the round buttons for abilities.</p>
+    <p class="tip">Ski into the other player to bump them off line, or ram them from behind to knock them sideways and take their speed. <b>Jump</b> clears rocks and snowmen, <b>Turbo</b> is a burst of speed, <b>Blast</b> shoves a nearby rival sideways. Yellow arrow pads fire you forward. Rare golden gliders, marked by a beam of light, let you soar above the trees on feathered wings for a few seconds when you choose. Rarer still are rainbow skis: for five seconds you are unstoppable and at top speed, and anyone you touch wipes out. Whoever is at the back gets extra speed and shrugs off crashes faster. Everyone is chased by an avalanche of their own, so falling behind the others does not bury you any sooner. Trees always stop you, and every crash lets the avalanche catch up. Buried first? You ride along as a spectator until the round ends. On a phone or tablet: hold the left or right side of the screen to steer, both sides to tuck, and tap the round buttons for abilities.</p>
   </div>
 </div>
 
@@ -166,6 +166,7 @@ const THREE = window.THREE;
 if (!THREE) { document.body.insertAdjacentHTML('beforeend', '<div class="overlay"><div class="card"><h2>Could not load 3D engine</h2><p class="sub">Check your connection and reload.</p></div></div>'); return; }
 
 /* ---------- constants ---------- */
+const BUILD = 13; // bump with every release: pages on different builds do not show each other the same things
 const SLOPE = 0.34, CHUNK = 40, HALF_W = 42, MAX_GAP = 250, AV_START = 120, GLIDE_T = 3.2, GLIDE_H = 14, RAMP_H = 1.3, RB_T = 5;
 const FOG = 0xdcecf9;
 const COLORS = [0xe5484d, 0x1b6fd1, 0x2fa866, 0xf2a01f, 0x9b51e0, 0x14b8b8];
@@ -520,12 +521,11 @@ function makePlayer(idx, name, colorIdx, x) {
 }
 function disposePlayers() { for (const p of players) { world.remove(p.cam); world.remove(p.mesh); if (p.hud) p.hud.root.remove(); } players = []; for (const g of ghosts.values()) world.remove(g.mesh); ghosts.clear(); }
 function say(p, text, secs) { if (!p.hud) return; p.hud.msg.textContent = text; p.hud.msg.style.opacity = 1; p.msgT = secs || 1; }
-let AV = -AV_START; // how far down the slope the avalanche front is: the same wall for every skier
-function stepAvalanche(dt) {
-  AV += (16 + 22 * (1 - Math.exp(-T / 70)) + .16 * T) * dt; // starts slower than a skier, ends faster than anyone can go
-  let last = 1e9; for (const p of players) if (p.alive && !p.ai) last = Math.min(last, -p.z);
-  if (mode === 'online') for (const g of ghosts.values()) if (g.alive) last = Math.min(last, g.d);
-  if (last < 1e9 && AV < last - MAX_GAP) AV = last - MAX_GAP; // never more than 250 m behind the skier at the back: a runaway leader no longer drags the wall onto everyone else
+let AV = -AV_START; // the front chasing the first local skier (kept for the test hook)
+function stepAvalanche(dt) { // every skier is chased by an avalanche of their own: it starts slower than a skier, ends faster than anyone can go, and is never more than 250 m behind them
+  const v = 16 + 22 * (1 - Math.exp(-T / 70)) + .16 * T;
+  for (const p of players) if (!p.ai) { p.avD += v * dt; if (p.alive && p.avD < -p.z - MAX_GAP) p.avD = -p.z - MAX_GAP; }
+  if (players[0]) AV = players[0].avD;
 }
 function behind(p) { // metres behind whoever is leading
   let lead = -p.z; for (const q of players) if (q.alive && !q.ai) lead = Math.max(lead, -q.z);
@@ -548,7 +548,7 @@ function stepPlayer(p, dt) {
     if (!steer && Math.abs(p.x) > 14) steer = p.x > 0 ? -1 : 1;
     inp.l = steer < 0; inp.r = steer > 0;
   }
-  if (!p.alive) { p.speed *= Math.exp(-5 * dt); p.avD = Math.max(p.avD + 14 * dt, AV); return; }
+  if (!p.alive) { p.speed *= Math.exp(-5 * dt); return; }
   if (p.stun > 0) {
     p.stun -= dt; p.bx = 0; p.speed *= Math.exp(-3.5 * dt); p.z -= p.speed * dt;
     if (p.stun <= 0) { p.inv = 1.7; p.speed = Math.max(p.speed, 10); p.a = 0; }
@@ -601,7 +601,6 @@ function stepPlayer(p, dt) {
   }
   // avalanche
   if (!p.ai) {
-    p.avD = AV; // one avalanche for everyone
     const gap = -p.z - p.avD;
     if (gap < 48) { const n = (48 - gap) * .9 * dt, k = Math.floor(n) + (Math.random() < n % 1 ? 1 : 0);
       for (let i = 0; i < k; i++) emit(p.x + (Math.random() - .5) * 36, .6, p.z + 8 + Math.random() * 10, (Math.random() - .5) * 4, 3 + Math.random() * 6, -(p.speed + 6 + Math.random() * 18), .25 + Math.random() * .7, 1.3 + Math.random(), 1); }
@@ -870,7 +869,7 @@ function sources() { // [id, reported state, last heard] for every other player'
 function rivals() { // other players and what they report: untrusted, so every field is checked
   const out = [], now = Date.now();
   for (const [peer, s, at] of sources()) { if (!s || typeof s !== 'object') continue;
-    out.push({ peer, n: String(s.n == null ? 'Skier' : s.n).slice(0, 16), lobby: !!s.lobby, r: num(s.r, 0), seed: num(s.seed, 0), ph: String(s.ph || ''), x: clamp(num(s.x, 0), -60, 60), d: num(s.d, 0), a: clamp(num(s.a, 0), -1, 1), y: clamp(num(s.y, 0), 0, 30), sp: clamp(num(s.sp, 0), 0, 80), t: num(s.t, 0), iv: !!s.iv, gp: clamp(num(s.gp, 100), -60, 400), gl: !!s.gl, rb: !!s.rb,
+    out.push({ peer, n: String(s.n == null ? 'Skier' : s.n).slice(0, 16), v: num(s.v, 0), lobby: !!s.lobby, r: num(s.r, 0), seed: num(s.seed, 0), ph: String(s.ph || ''), x: clamp(num(s.x, 0), -60, 60), d: num(s.d, 0), a: clamp(num(s.a, 0), -1, 1), y: clamp(num(s.y, 0), 0, 30), sp: clamp(num(s.sp, 0), 0, 80), t: num(s.t, 0), iv: !!s.iv, gp: clamp(num(s.gp, 100), -60, 400), gl: !!s.gl, rb: !!s.rb,
       b: s.b && typeof s.b === 'object' ? { to: String(s.b.to), k: num(s.b.k, 0), j: clamp(num(s.b.j, 4), 3.5, 14), r: clamp(num(s.b.r, 0), 0, 3) | 0 } : null,
       ab: s.ab && typeof s.ab === 'object' ? { k: num(s.ab.k, 0), t: String(s.ab.t) } : null, fresh: now - at < 6000 }); }
   return out;
@@ -878,7 +877,7 @@ function rivals() { // other players and what they report: untrusted, so every f
 function myPeer() { if (room) { for (const pr of room.peers()) if (pr.sameTab) return pr.peer; return null; } return p2p.on ? p2p.id || null : null; }
 function skiState() {
   const p = players[0], on = !!p && mode === 'online' && (state === 'count' || state === 'run' || state === 'over');
-  return { n: net.nick, lobby: net.inLobby ? 1 : 0, r: net.round, seed, ph: !on ? 'idle' : state === 'count' ? 'count' : !p.alive ? 'out' : state === 'over' ? 'done' : 'run', gp: on ? +(-p.z - p.avD).toFixed(1) : 0, gl: on && p.glideT > 0 ? 1 : 0, rb: on && p.rbT > 0 ? 1 : 0,
+  return { n: net.nick, v: BUILD, lobby: net.inLobby ? 1 : 0, r: net.round, seed, ph: !on ? 'idle' : state === 'count' ? 'count' : !p.alive ? 'out' : state === 'over' ? 'done' : 'run', gp: on ? +(-p.z - p.avD).toFixed(1) : 0, gl: on && p.glideT > 0 ? 1 : 0, rb: on && p.rbT > 0 ? 1 : 0,
     x: on ? +p.x.toFixed(2) : 0, d: on ? +(-p.z).toFixed(1) : 0, a: on ? +p.a.toFixed(2) : 0, y: on ? +p.y.toFixed(2) : 0, sp: on ? +p.speed.toFixed(1) : 0, t: on ? +p.outT.toFixed(2) : 0, iv: on && (p.stun > 0 || p.inv > 0) ? 1 : 0, b: net.bump, ab: net.ab };
 }
 function pushPresence() {
@@ -910,7 +909,9 @@ function renderLobby() {
   if (st !== 'ok') { sub.textContent = st === 'full' ? 'That room already has ' + MAX_PLAYERS + ' players. Type a different room code and press Join.' : st === 'failed' ? 'Could not connect. Trying again…' : 'Connecting…'; fillList($('lobbyList'), []); start.disabled = true; return; }
   const rs = rivals(), waiting = rs.filter(o => o.lobby);
   sub.textContent = waiting.length ? 'Ready when you are! ' + (waiting.length + 1) + ' of ' + MAX_PLAYERS + ' players here.' : p2p.on ? 'Room ' + p2p.code + ' is open. Waiting for other players…' : 'Waiting for other players to open this page and join…';
-  fillList($('lobbyList'), [{ name: net.nick + ' (you)', status: 'ready' }].concat(rs.map(o => ({ name: o.n, status: o.ph === 'run' || o.ph === 'count' ? 'racing' : o.lobby ? 'ready' : 'in menu' }))));
+  fillList($('lobbyList'), [{ name: net.nick + ' (you)', status: 'ready' }].concat(rs.map(o => ({ name: o.n, status: o.v < BUILD ? 'old version: needs a refresh' : o.ph === 'run' || o.ph === 'count' ? 'racing' : o.lobby ? 'ready' : 'in menu' }))));
+  if (rs.some(o => o.v < BUILD)) sub.textContent = 'Someone here has an older version of the game. Ask them to refresh the page, or you will not see the same things.';
+  else if (rs.some(o => o.v > BUILD)) sub.textContent = 'A newer version of the game is out. Refresh this page before racing.';
   start.disabled = false; start.textContent = waiting.length ? 'Start race' : 'Start alone';
 }
 function openLobby(auto) {
@@ -1069,7 +1070,9 @@ let last = performance.now();
 function frame(now) { const dt = Math.min(.05, (now - last) / 1000); last = now; update(dt); render(); requestAnimationFrame(frame); }
 toMenu(); requestAnimationFrame(frame);
 if (p2p.on && hashCode()) openLobby(true);
-window.__pp = { get state() { return state; }, get players() { return players; }, get T() { return T; }, get AV() { return AV; }, step(n) { for (let i = 0; i < n; i++) update(1 / 60); }, _t: { ghosts, bumpGhosts, bumpLocal, net, p2p, rivals, useAbility, chunks, behind, setState(s, m) { state = s; mode = m; } } };
+if (/^https?:$/.test(location.protocol) && /(github\.io|localhost|127\.0\.0\.1)$/.test(location.hostname)) // browsers keep an old copy for a while: ask the server for the newest and switch to it
+  fetch(location.pathname + '?fresh=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(t => { const m = /const BUILD = (\d+)/.exec(t); if (m && +m[1] > BUILD && state === 'menu') location.replace(location.pathname + '?b=' + m[1] + location.hash); }).catch(() => {});
+window.__pp = { BUILD, get state() { return state; }, get players() { return players; }, get T() { return T; }, get AV() { return AV; }, step(n) { for (let i = 0; i < n; i++) update(1 / 60); }, _t: { ghosts, bumpGhosts, bumpLocal, net, p2p, rivals, useAbility, chunks, behind, setState(s, m) { state = s; mode = m; } } };
 })();
 </script>
 </body>
