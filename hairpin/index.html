@@ -71,7 +71,7 @@ kbd{display:inline-block;min-width:22px;text-align:center;padding:1px 6px;border
 
 #hud{position:fixed;inset:0;pointer-events:none;display:none;z-index:10}
 body.play #hud{display:block}
-#topbar{position:absolute;top:10px;left:14px;right:292px;display:flex;align-items:center;gap:14px}
+#topbar{position:absolute;top:10px;left:14px;right:340px;display:flex;align-items:center;gap:14px}
 #timer{font:900 italic 27px Rubik;min-width:104px;text-shadow:0 2px 0 rgba(0,0,0,.5)}
 #prog{flex:1;height:8px;border-radius:8px;background:rgba(10,14,22,.6);position:relative;max-width:520px}
 #prog i{position:absolute;left:0;top:0;bottom:0;border-radius:8px;background:linear-gradient(90deg,var(--sun),var(--hot));width:0}
@@ -89,11 +89,33 @@ body.play #corner{display:flex}
 .chip.wrong{border-style:dashed;color:#ff9aa5}
 @keyframes chipin{from{transform:scale(.5);opacity:0}to{transform:scale(1);opacity:1}}
 .role-nav #bView{display:none}
-.role-nav #calls{top:auto;bottom:calc(var(--padH) + 6px)}
+.role-nav #calls{top:50px}
 .role-nav .chip{font-size:15px;padding:4px 11px 4px 6px;border-width:2px;border-radius:12px;margin-top:0}
 .role-nav .chip svg{width:24px;height:24px}
-#book{position:absolute;top:50px;left:0;right:0;display:none;gap:8px;align-items:center;justify-content:center;padding:0 8px}
-.role-nav #book{display:flex}
+#clip{position:absolute;left:50%;bottom:calc(var(--padH) + 12px);width:min(660px,94vw);height:min(42vh,330px);transform:translateX(-50%) perspective(1100px) rotateX(14deg);transform-origin:50% 100%;display:none}
+.role-nav #clip{display:block}
+.nopad #clip{left:30px;width:min(660px,calc(100vw - 240px));transform:perspective(1100px) rotateX(14deg)}
+#clip .paper{position:absolute;inset:0;border-radius:10px 10px 5px 5px;background:#efe6d2;border:6px solid #5d4630;box-shadow:0 18px 50px rgba(0,0,0,.6);display:flex;gap:10px;padding:16px 12px 10px}
+#clip .paper:before{content:"";position:absolute;top:-14px;left:50%;width:120px;height:22px;margin-left:-60px;border-radius:6px;background:linear-gradient(#d5dae0,#8a929c);box-shadow:0 2px 5px rgba(0,0,0,.45)}
+#mapc{flex:1 1 56%;min-width:0;height:100%;border-radius:6px;background:#e6dcc4;display:block}
+#book{flex:0 0 41%;min-width:0;display:flex;flex-direction:column;gap:6px;overflow:hidden}
+#book:before{content:"PACE NOTES";font:900 11px Rubik;letter-spacing:.16em;color:#5d4630}
+#book .note{white-space:normal;color:var(--paper)}
+#book .note:first-child{font-size:clamp(15px,2.1vw,21px);padding:7px 12px 7px 8px}
+.glove{position:absolute;bottom:-20px;width:78px;height:104px;border-radius:32px 32px 18px 18px;background:linear-gradient(#cf3a31,#8a1d19);box-shadow:0 6px 14px rgba(0,0,0,.5);z-index:2}
+.glove.l{left:-32px;transform:rotate(16deg)}.glove.r{right:-32px;transform:rotate(-16deg)}
+#navHb{position:absolute;right:18px;bottom:18px;width:170px;height:92px;border-radius:18px;background:#182233;border:1px solid var(--line);border-top:5px solid var(--bad);font:900 italic 20px Rubik;pointer-events:auto;touch-action:none;display:none}
+#navHb small{display:block;font:500 12px Rubik;font-style:normal;opacity:.65;margin-top:3px}
+#navHb.dn{background:var(--bad);color:#10151f}
+.nopad #navHb{display:block}.nopad #pad{display:none!important}
+#vox{position:absolute;top:48px;right:14px;padding:5px 11px;border-radius:99px;background:rgba(10,14,22,.72);border:1px solid var(--line);font:700 12px Rubik;display:none;align-items:center;gap:7px}
+.net #vox{display:flex}
+#vox i{width:9px;height:9px;border-radius:50%;background:#56627a;transition:background .1s,box-shadow .1s}
+#vox.talk i{background:var(--ok);box-shadow:0 0 0 4px rgba(61,220,132,.3)}
+#vox.off i{background:var(--bad)}
+#bMic{display:none}.net #bMic{display:block}.net #bVoice{display:none}
+#vRow{display:flex;gap:10px;align-items:center;margin:0 0 14px;padding:10px 14px;border-radius:12px;background:var(--ink2);border:1px solid var(--line);font-size:14px;line-height:1.4}
+#vRow span{flex:1}
 .note{display:flex;align-items:center;gap:8px;padding:5px 12px 5px 7px;border-radius:13px;background:rgba(10,14,22,.86);border:2px solid var(--line);font:800 13px Rubik;white-space:nowrap}
 .note small{display:block;font:700 12px Rubik;opacity:.72}
 .note:first-child{border-color:var(--c);font:900 italic 22px Rubik;padding:8px 18px 8px 10px;border-width:3px}
@@ -141,7 +163,8 @@ body.play #corner{display:flex}
 @media (orientation:portrait){
   #pad{grid-template-columns:repeat(4,1fr);grid-template-areas:"L3 L2 L1 L0" "R0 R1 R2 R3" "KL J F KR" "B HB HB HB"}
   #topbar{right:14px;top:44px}
-  #book{top:128px;flex-wrap:wrap}.note:first-child{font-size:18px}
+  #clip{height:min(34vh,290px)}.nopad #clip{left:3vw;width:94vw;bottom:112px}.nopad #navHb{left:12px;right:12px;bottom:12px;width:auto;height:84px}
+  #vox{top:78px}
   .role-nav #hint{top:292px}
   #dtouch button{width:70px;height:70px;border-radius:18px;font-size:13px}#dtouch button[data-k=gas]{height:132px}
   #calls{top:86px}.chip{font-size:24px}.chip svg{width:42px;height:42px}
@@ -149,7 +172,7 @@ body.play #corner{display:flex}
   .role-nav #speedo,.touch #speedo{top:78px}
   #stg{display:none}
 }
-@media (max-height:480px){#pad{padding-top:18px}#pad button{min-height:50px}#pad button.hb b{font-size:15px}.role-nav #pop{top:96px}.role-nav #hint{top:124px}}
+@media (max-height:480px){#clip{height:150px}#navHb{height:70px;width:130px}#pad{padding-top:18px}#pad button{min-height:50px}#pad button.hb b{font-size:15px}.role-nav #pop{top:96px}.role-nav #hint{top:124px}}
 @media (max-width:640px){.wrap{padding:20px 18px;border-radius:20px}.seats{flex-direction:column}#lSwap{align-self:stretch}}
 </style>
 </head>
@@ -158,7 +181,9 @@ body.play #corner{display:flex}
 
 <div id="hud">
   <div id="topbar"><div id="timer">0:00.0</div><div id="prog"><i></i><b></b></div><div id="stg"></div></div>
-  <div id="book"></div>
+  <div id="clip"><div class="glove l"></div><div class="glove r"></div><div class="paper"><canvas id="mapc"></canvas><div id="book"></div></div></div>
+  <button id="navHb">HANDBRAKE<small>hold &middot; Space</small></button>
+  <div id="vox"><i></i><span>Voice</span></div>
   <div id="calls"></div>
   <div id="pop"></div>
   <div id="speedo"><b id="spd">0</b><span>km/h</span><em id="hbl">HANDBRAKE</em></div>
@@ -167,19 +192,19 @@ body.play #corner{display:flex}
   <div id="dtouch"><div><button data-k="left">&#9664;</button><button data-k="right">&#9654;</button></div><div><span><button data-k="hb">HAND BRAKE</button><button data-k="brake">BRAKE</button></span><button data-k="gas">GAS</button></div></div>
   <div id="pad"></div>
 </div>
-<div id="corner"><button id="bMenu">Menu</button><button id="bView">View</button><button id="bSnd">Sound on</button><button id="bVoice">Voice on</button></div>
+<div id="corner"><button id="bMenu">Menu</button><button id="bView">View</button><button id="bSnd">Sound on</button><button id="bVoice">Robot voice on</button><button id="bMic">Mic on</button></div>
 
 <div id="menu" class="screen on"><div class="wrap">
   <div class="logo"><span>HAIRPIN</span><b>PANIC</b></div>
-  <p class="tag">A rally for two. One of you drives and can barely see the road. The other can see every corner coming and has to call it in time.</p>
+  <p class="tag">A rally for two. One of you drives and can barely see the road. The other sits beside them with the map and has to call every corner out loud.</p>
   <p class="lbl">Stage</p>
   <div class="stages" id="stages"></div>
   <div class="modes">
-    <button class="big hot" id="bOnline">Play with a friend<small>Send a link. One drives, one calls the corners.</small></button>
+    <button class="big hot" id="bOnline">Play with a friend<small>Send a link. One drives, one reads the map out loud. Voice chat is built in.</small></button>
     <button class="big" id="bDrive">Drive solo<small>A robot co-driver calls the corners for you.</small></button>
-    <button class="big" id="bNav">Navigate solo<small>You call the corners for a robot driver.</small></button>
+    <button class="big" id="bNav">Navigate solo<small>Sit in the passenger seat and call the corners for a robot driver.</small></button>
   </div>
-  <div class="foot"><button class="sm" id="bHow">How to play</button><button class="sm" id="mSnd">Sound on</button><button class="sm" id="mVoice">Voice on</button><a class="sm" href="../" style="text-decoration:none;margin-left:auto">Powder Panic &rarr;</a></div>
+  <div class="foot"><button class="sm" id="bHow">How to play</button><button class="sm" id="mSnd">Sound on</button><button class="sm" id="mVoice">Robot voice on</button><a class="sm" href="../" style="text-decoration:none;margin-left:auto">Powder Panic &rarr;</a></div>
 </div></div>
 
 <div id="lobby" class="screen"><div class="wrap">
@@ -187,10 +212,11 @@ body.play #corner{display:flex}
   <p class="lbl">Send this link to your friend</p>
   <div class="link"><input id="lLink" readonly><button class="sm" id="lCopy">Copy link</button></div>
   <p id="lStat"></p>
+  <div id="vRow"><span id="vStat"></span><button class="sm" id="vBtn" style="display:none"></button></div>
   <div class="seats">
-    <div class="seat" id="seatD"><h3>DRIVER</h3><p id="seatDn">-</p><small>Steers, brakes and trusts the calls.</small></div>
+    <div class="seat" id="seatD"><h3>DRIVER</h3><p id="seatDn">-</p><small>Steers, brakes and trusts what they hear.</small></div>
     <button class="sm" id="lSwap">Swap seats</button>
-    <div class="seat" id="seatN"><h3>CO-DRIVER</h3><p id="seatNn">-</p><small>Sees the road ahead, calls the corners, holds the handbrake.</small></div>
+    <div class="seat" id="seatN"><h3>CO-DRIVER</h3><p id="seatNn">-</p><small>Sits in the passenger seat with the map, calls the corners out loud, holds the handbrake.</small></div>
   </div>
   <p class="lbl">Stage</p>
   <div class="stages" id="lStages"></div>
@@ -208,14 +234,15 @@ body.play #corner{display:flex}
 <div id="how" class="screen"><div class="wrap">
   <h2>How to play</h2>
   <div class="how">
-    <div><h3>THE IDEA</h3><p>Reach the finish as fast as you can. Fog, night and trees hide the corners from the driver. The co-driver sees a map of what is coming and calls it out. Hitting a tree, a rock or a cow costs you several seconds.</p></div>
-    <div><h3>DRIVER</h3><p><kbd>W</kbd> or <kbd>&uarr;</kbd> gas &nbsp; <kbd>S</kbd> or <kbd>&darr;</kbd> brake<br><kbd>A</kbd> <kbd>D</kbd> or <kbd>&larr;</kbd> <kbd>&rarr;</kbd> steer<br><kbd>R</kbd> put the car back on the road<br><kbd>C</kbd> switch between the driver's seat and a camera behind the car<br>Driving solo: <kbd>Space</kbd> handbrake.<br>The calls show at the top of the screen and are read out loud.</p></div>
-    <div><h3>CO-DRIVER</h3><p>The notes at the top list what is next and how far away. Press the matching button before the car gets there.<br>Left: <kbd>A</kbd> hairpin <kbd>S</kbd> hard <kbd>D</kbd> medium <kbd>F</kbd> easy<br>Right: <kbd>J</kbd> easy <kbd>K</kbd> medium <kbd>L</kbd> hard <kbd>;</kbd> hairpin<br><kbd>G</kbd> jump &nbsp; <kbd>E</kbd> keep left &nbsp; <kbd>I</kbd> keep right<br><kbd>T</kbd> flat out &nbsp; <kbd>B</kbd> brake &nbsp; <kbd>Space</kbd> handbrake</p></div>
-    <div><h3>TIPS</h3><p>Call about three seconds ahead. A late call is as bad as none. The handbrake swings the back of the car round, which helps in hairpins and ruins everything on a straight. Slow down for jumps or the landing will throw you.</p></div>
+    <div><h3>THE IDEA</h3><p>Reach the finish as fast as you can. Fog, night and trees hide the corners from the driver. The co-driver sits in the passenger seat with a map and pace notes and calls out what is coming. Hitting a tree, a rock or a cow costs you several seconds.</p></div>
+    <div><h3>DRIVER</h3><p><kbd>W</kbd> or <kbd>&uarr;</kbd> gas &nbsp; <kbd>S</kbd> or <kbd>&darr;</kbd> brake<br><kbd>A</kbd> <kbd>D</kbd> or <kbd>&larr;</kbd> <kbd>&rarr;</kbd> steer<br><kbd>R</kbd> put the car back on the road<br><kbd>C</kbd> switch between the driver's seat and a camera behind the car<br>Driving solo: <kbd>Space</kbd> handbrake.<br>Playing together, you hear your co-driver over the built-in voice chat. Driving solo, a robot reads the calls.</p></div>
+    <div><h3>CO-DRIVER</h3><p>Playing together: read the pace notes and the map out loud. There are no buttons, so say it early and clearly. Hold <kbd>Space</kbd> or the on-screen button for the handbrake.<br>Navigating solo for the robot driver, press the matching key instead.<br>Left: <kbd>A</kbd> hairpin <kbd>S</kbd> hard <kbd>D</kbd> medium <kbd>F</kbd> easy<br>Right: <kbd>J</kbd> easy <kbd>K</kbd> medium <kbd>L</kbd> hard <kbd>;</kbd> hairpin<br><kbd>G</kbd> jump &nbsp; <kbd>E</kbd> keep left &nbsp; <kbd>I</kbd> keep right<br><kbd>T</kbd> flat out &nbsp; <kbd>B</kbd> brake &nbsp; <kbd>Space</kbd> handbrake</p></div>
+    <div><h3>TIPS</h3><p>Call about three seconds ahead. A late call is as bad as none. The handbrake swings the back of the car round, which helps in hairpins and ruins everything on a straight. Slow down for jumps or the landing will throw you. Voice chat needs each of you to allow the microphone, and headphones stop echo.</p></div>
   </div>
   <div class="row"><button class="big hot" id="hBack">Got it</button></div>
 </div></div>
 
+<audio id="rAudio" autoplay playsinline></audio>
 <div id="load" class="screen"><div class="wrap">Building the stage&hellip;</div></div>
 
 <script>
@@ -232,7 +259,7 @@ const fmt = t => { const m = Math.floor(t / 60), s = t - m * 60; return m + ':' 
 const TOUCH = matchMedia('(pointer:coarse)').matches;
 
 // ---------------------------------------------------------------- constants
-const DS = 2, RW = 4.6, NC = 20, VMAX = 43, ACC = 11, BRK = 13, ALAT = 15, GRAV = 15, MINSEP = 19, H = 1 / 120;
+const DS = 2, RW = 4.1, YAWK = 1.5, NC = 20, VMAX = 43, ACC = 11, BRK = 13, ALAT = 15, GRAV = 15, MINSEP = 19, H = 1 / 120;
 const SEV = [
   { R: [78, 112], A: [.35, .72] },
   { R: [40, 56], A: [.6, 1.1] },
@@ -258,11 +285,11 @@ const KEYMAP = { KeyA: 'L3', KeyS: 'L2', KeyD: 'L1', KeyF: 'L0', KeyJ: 'R0', Key
 const isCorner = k => k[0] === 'L' || k[0] === 'R';
 
 const THEMES = {
-  forest: { skyTop: '#4fa3dc', fog: 0xbfe1ee, fogNear: 50, fogFar: 200, amb: [0xffffff, .72], sun: [0xfff0d0, .75], ground: [0x5c9648, 0x4f8a40, 0x6aa652], dirt: 0x8c7a4c, road: ['#b89a6a', '#9c7f52'], tree: 'pine', dens: 1, edge: .8, grip: 1, vis: 26, haz: 'log', mount: '#86abc2', dust: 0xcbb58a },
-  fog: { skyTop: '#c5cfd2', fog: 0xc5cfd2, fogNear: 4, fogFar: 58, amb: [0xffffff, .85], sun: [0xffffff, .3], ground: [0x7da55c, 0x6f9850, 0x89b066], dirt: 0x8d7a58, road: ['#a8946c', '#8f7c58'], tree: 'oak', dens: .5, edge: .6, grip: .93, vis: 14, haz: 'cow', dust: 0xb9ad92 },
-  snow: { skyTop: '#9fb4c8', fog: 0xdde8f0, fogNear: 12, fogFar: 105, amb: [0xffffff, .82], sun: [0xfff3e0, .45], ground: [0xf2f6fa, 0xe4ecf3, 0xffffff], dirt: 0xd2dbe3, road: ['#d9e1e8', '#bcc8d2'], tree: 'snowpine', dens: .8, edge: .7, grip: .62, vis: 16, haz: 'rock', weather: 'snow', mount: '#c3d0dc', dust: 0xffffff },
-  night: { skyTop: '#02040a', fog: 0x060913, fogNear: 18, fogFar: 98, amb: [0x8296d8, .2], sun: [0x8ea2ff, .1], ground: [0x4d7f3f, 0x447537, 0x578a46], dirt: 0x7d6c46, road: ['#a68b60', '#8c7450'], tree: 'pine', dens: .9, edge: .8, grip: 1, vis: 16, haz: 'cow', night: 2.6, stars: true, dust: 0xb8a47e },
-  storm: { skyTop: '#161c26', fog: 0x252e3a, fogNear: 6, fogFar: 78, amb: [0xb4c4d6, .46], sun: [0xb4c4d6, .2], ground: [0x47703f, 0x3e6638, 0x507a46], dirt: 0x5f5540, road: ['#6f6654', '#575043'], tree: 'oak', dens: .7, edge: .7, grip: .8, vis: 14, haz: 'log', weather: 'rain', night: 1.7, lightning: true, dust: 0x9fb0bf }
+  forest: { skyTop: '#4fa3dc', fog: 0xbfe1ee, fogNear: 22, fogFar: 112, amb: [0xffffff, .72], sun: [0xfff0d0, .75], ground: [0x5c9648, 0x4f8a40, 0x6aa652], dirt: 0x8c7a4c, road: ['#b89a6a', '#9c7f52'], tree: 'pine', dens: 1.25, edge: .95, grip: 1, vis: 26, haz: 'log', mount: '#86abc2', dust: 0xcbb58a },
+  fog: { skyTop: '#c5cfd2', fog: 0xc5cfd2, fogNear: 3, fogFar: 40, amb: [0xffffff, .85], sun: [0xffffff, .3], ground: [0x7da55c, 0x6f9850, 0x89b066], dirt: 0x8d7a58, road: ['#a8946c', '#8f7c58'], tree: 'oak', dens: .9, edge: .85, grip: .93, vis: 14, haz: 'cow', dust: 0xb9ad92 },
+  snow: { skyTop: '#9fb4c8', fog: 0xdde8f0, fogNear: 8, fogFar: 68, amb: [0xffffff, .82], sun: [0xfff3e0, .45], ground: [0xf2f6fa, 0xe4ecf3, 0xffffff], dirt: 0xd2dbe3, road: ['#d9e1e8', '#bcc8d2'], tree: 'snowpine', dens: 1.1, edge: .9, grip: .68, vis: 16, haz: 'rock', weather: 'snow', mount: '#c3d0dc', dust: 0xffffff },
+  night: { skyTop: '#02040a', fog: 0x060913, fogNear: 10, fogFar: 72, amb: [0x8296d8, .2], sun: [0x8ea2ff, .1], ground: [0x4d7f3f, 0x447537, 0x578a46], dirt: 0x7d6c46, road: ['#a68b60', '#8c7450'], tree: 'pine', dens: 1.2, edge: .95, grip: 1, vis: 16, haz: 'cow', night: 2.6, stars: true, dust: 0xb8a47e },
+  storm: { skyTop: '#161c26', fog: 0x252e3a, fogNear: 5, fogFar: 54, amb: [0xb4c4d6, .46], sun: [0xb4c4d6, .2], ground: [0x47703f, 0x3e6638, 0x507a46], dirt: 0x5f5540, road: ['#6f6654', '#575043'], tree: 'oak', dens: 1, edge: .9, grip: .84, vis: 14, haz: 'log', weather: 'rain', night: 1.7, lightning: true, dust: 0x9fb0bf }
 };
 const STAGES = [
   { id: 'pine', name: 'Pine Hollow', sub: 'Clear day', theme: 'forest', seed: 4107, len: 1500, mix: [.38, .34, .2, .08], chain: .18, straight: 95, jump: .3, haz: .18 },
@@ -394,17 +421,18 @@ function buildStage(def) {
   const pr = mulberry32(def.seed ^ 0x2f6b1d);
   const place = (i, side, lat, kind) => {
     const hh = R.hd[i], j = (pr() - .5) * 5, x = R.px[i] + Math.cos(hh) * side * lat + Math.sin(hh) * j, z = R.pz[i] + Math.sin(hh) * side * lat - Math.cos(hh) * j;
-    if (nearest(R, x, z) && NQ.d < RW + 3.4) return;
+    if (nearest(R, x, z) && NQ.d < RW + 3.1) return;
     const s = kind === 'rock' ? .6 + pr() * .9 : .8 + pr() * .65, y = R.terrainH(x, z);
     R.props.push({ kind, x, y, z, s, rot: pr() * 6.28, v: pr() });
-    if (lat < 34) addCol(x, z, kind === 'rock' ? .85 * s : .42 * s);
+    if (lat < 34 && kind !== 'bush') addCol(x, z, kind === 'rock' ? .85 * s : .42 * s);
   };
-  for (let i = 4; i < n - 2; i += 3) for (const side of [-1, 1]) {
-    if (pr() < th.edge) place(i, side, RW + 3.7 + pr() * 5, 'tree');
-    let c = Math.floor(pr() * 3 * th.dens + .5); while (c-- > 0) place(i, side, RW + 12 + pr() * 30, 'tree');
-    c = Math.floor(pr() * 2.2 * th.dens + .4); while (c-- > 0) place(i, side, RW + 42 + pr() * 46, 'tree');
-    if (pr() < .09) place(i, side, RW + 3.4 + pr() * 6, 'rock');
-    if (pr() < .12) place(i, side, RW + 3 + pr() * 22, 'bush');
+  for (let i = 4; i < n - 2; i += 2) for (const side of [-1, 1]) {
+    if (pr() < th.edge) place(i, side, RW + 3.5 + pr() * 2.6, 'tree');
+    if (pr() < th.edge * .8) place(i, side, RW + 6 + pr() * 5, 'tree');
+    let c = Math.floor(pr() * 2.4 * th.dens + .5); while (c-- > 0) place(i, side, RW + 10 + pr() * 18, 'tree');
+    c = Math.floor(pr() * 1.5 * th.dens + .3); while (c-- > 0) place(i, side, RW + 28 + pr() * 34, 'tree');
+    if (pr() < .06) place(i, side, RW + 3.2 + pr() * 4, 'rock');
+    if (pr() < .45) place(i, side, RW + 3.1 + pr() * 9, 'bush');
   }
   // ideal speed profile gives the target times
   const vf = new Float32Array(n); let v = 0;
@@ -448,19 +476,21 @@ function stepCar(R, c, inp, dt) {
   const sr = dt * (inp.steer === 0 ? 7 : 3 + 2.4 / (1 + c.v * .05)); c.st += clamp(inp.steer - c.st, -sr, sr);
   let sh = Math.sin(c.h), ch = Math.cos(c.h), vf = c.vx * sh - c.vz * ch, vl = c.vx * ch + c.vz * sh;
   if (!c.air) {
-    const sp = Math.abs(vf); let wmax = Math.min(sp / 6.5, 1.3 * ALAT * grip / Math.max(sp, 6)); if (inp.hb) wmax *= 1.8;
-    const wT = clamp(c.st + c.wob, -1.3, 1.3) * wmax * (vf >= 0 ? 1 : -1);
-    c.w += (wT - c.w) * Math.min(1, dt * 10); c.h += c.w * dt;
+    const sp = Math.abs(vf), beta = Math.abs(vl) / Math.max(4, sp); let wmax = Math.min(sp / 6, YAWK * ALAT * grip / Math.max(sp, 6)); if (inp.hb) wmax *= 2.1;
+    let wT = clamp(c.st + c.wob, -1.3, 1.3) * wmax * (vf >= 0 ? 1 : -1);
+    if (wT * vl < 0) wT *= 1 - .35 * clamp((beta - .45) / .4, 0, 1);
+    c.w += (wT - c.w) * Math.min(1, dt * 12); c.h += c.w * dt;
     sh = Math.sin(c.h); ch = Math.cos(c.h); vf = c.vx * sh - c.vz * ch; vl = c.vx * ch + c.vz * sh;
     let a = 0;
     if (inp.gas > 0 && vf < VMAX) a += ACC * inp.gas * (1 - Math.max(vf, 0) / (VMAX * 1.03)) * (.6 + .4 * grip);
     if (inp.brake > 0) { if (vf > .8) a -= BRK * inp.brake * (.5 + .5 * grip); else if (inp.gas <= 0 && vf > -8) a -= 5 * inp.brake; }
     a -= vf * .025 + (Math.abs(vf) > .3 ? Math.sign(vf) * .5 : vf * 1.6);
     if (!c.onRoad) a -= vf * .4;
-    if (inp.hb) a -= Math.sign(vf) * Math.min(Math.abs(vf) * 2, 6);
-    a -= Math.sign(vf) * Math.min(Math.abs(vl) * .5, 5);
+    if (inp.hb) a -= Math.sign(vf) * Math.min(Math.abs(vf) * 2, 7);
+    a -= Math.sign(vf) * Math.min(Math.abs(vl) * .25, 3);
     vf += a * dt;
-    const gl = ALAT * grip * (inp.hb ? .4 : 1) * dt; c.slip = Math.abs(vl); vl -= clamp(vl, -gl, gl);
+    const bite = 1 + .55 * clamp((Math.abs(vl) / Math.max(4, Math.abs(vf)) - .12) / .4, 0, 1) + (inp.steer === 0 ? .35 : 0);
+    const gl = ALAT * grip * bite * (inp.hb ? .62 : 1) * dt; c.slip = Math.abs(vl); vl -= clamp(vl, -gl, gl);
     c.vx = vf * sh + vl * ch; c.vz = -vf * ch + vl * sh;
   } else { c.h += c.w * dt; c.w *= 1 - dt * 1.5; c.slip = 0; }
   c.x += c.vx * dt; c.z += c.vz * dt;
@@ -491,14 +521,14 @@ function robotDrive(R, c, bel, dt) {
     const seen = d < sight * (n.k === 'J' ? .25 : n.heard && n.heard !== n.k ? .5 : 1), hc = n.heard && isCorner(n.heard) ? R.cls[+n.heard[1]] : null; let v = null;
     if (corner) v = seen ? n.v : n.heard === n.k ? n.v : hc;
     else if (n.k === 'J') v = (seen || n.heard === 'J') ? 31 : hc;
-    else { const side = seen ? -n.o : n.heard === 'KL' ? -1 : n.heard === 'KR' ? 1 : 0; if (side && d < 75 && d > -8) off = side * 2.3; if (!seen) v = hc; }
+    else { const side = seen ? -n.o : n.heard === 'KL' ? -1 : n.heard === 'KR' ? 1 : 0; if (side && d < 75 && d > -8) off = side * 2.0; if (!seen) v = hc; }
     if (v != null) { const va = d > 5 ? Math.sqrt(v * v + 2 * Bk * (d - 5)) : v * 1.03; if (va < vT) vT = va; }
     if (first && d > 0) { first = false; if (!n.heard && !seen && bel.flatT <= 0) vT = Math.min(vT, Math.sqrt(R.cls[2] * R.cls[2] + 2 * Bk * Math.max(3, sight - 10))); }
   }
   bel.off += clamp(off - bel.off, -dt * 5, dt * 5);
   const look = 7 + c.v * .42, si = Math.min(R.n - 1, Math.floor((c.s + look) / DS)), hh = R.hd[si];
   const dx = R.px[si] + Math.cos(hh) * bel.off - c.x, dz = R.pz[si] + Math.sin(hh) * bel.off - c.z, sh = Math.sin(c.h), ch = Math.cos(c.h), lf = dx * sh - dz * ch, lr = dx * ch + dz * sh;
-  const grip = th.grip * (c.onRoad ? 1 : .6), sp = Math.max(c.v, 1), wmax = Math.min(sp / 6.5, 1.3 * ALAT * grip / Math.max(sp, 6));
+  const grip = th.grip * (c.onRoad ? 1 : .6), sp = Math.max(c.v, 1), wmax = Math.min(sp / 6, YAWK * ALAT * grip / Math.max(sp, 6));
   RIN.steer = lf > 0 ? clamp(sp * 2 * lr / (lf * lf + lr * lr) / wmax, -1, 1) : (lr > 0 ? 1 : -1);
   if (c.s >= R.finS) vT = 0;
   const dv = vT - c.v; RIN.gas = dv > 0 ? clamp(dv / 2.5, 0, 1) : 0; RIN.brake = dv < -.4 ? clamp(-dv / 2.5, 0, 1) : 0;
@@ -645,7 +675,7 @@ function makeCar() {
   box(.3, .32, .04, red, -.88, .3, 1.78); box(.3, .32, .04, red, .88, .3, 1.78);
   const wg = new THREE.CylinderGeometry(.38, .38, .3, 12); wg.rotateZ(Math.PI / 2); const wm = M(0x101216), hub = M(0xd8d2c4), wheels = [];
   for (const [x, z] of [[-.9, -1.28], [.9, -1.28], [-.9, 1.3], [.9, 1.3]]) { const hg = new THREE.Group(); hg.position.set(x, .38, z); const w = new THREE.Mesh(wg, wm); w.add(new THREE.Mesh(new THREE.BoxGeometry(.33, .34, .12), hub)); hg.add(w); g.add(hg); wheels.push({ h: hg, w }); }
-  const spot = new THREE.SpotLight(0xfff0cc, 0, 115, .62, .55, 1.1); spot.position.set(0, 1.15, -1.6); const tg = new THREE.Object3D(); tg.position.set(0, -.6, -34); g.add(spot, tg); spot.target = tg;
+  const spot = new THREE.SpotLight(0xfff0cc, 0, 92, .62, .55, 1.1); spot.position.set(0, 1.15, -1.6); const tg = new THREE.Object3D(); tg.position.set(0, -.6, -34); g.add(spot, tg); spot.target = tg;
   const mk = new THREE.Group(), mm = (c, s, y) => { const q = new THREE.Mesh(new THREE.ConeGeometry(s, s * 2.3, 3), new THREE.MeshBasicMaterial({ color: c, depthTest: false, transparent: true })); q.rotation.x = -Math.PI / 2; q.position.y = y; q.renderOrder = 20 + y; mk.add(q); };
   mm(0x10151f, 5.2, 0); mm(0xffe14d, 3.9, 1); mk.scale.y = .05; mk.position.y = 4; mk.visible = false; g.add(mk);
   const fp = new THREE.Group(); fp.visible = false; g.add(fp);
@@ -698,7 +728,7 @@ function tone(f, d, type, g, when, f2) { if (!AC) return; const t = AC.currentTi
 function boom(d, g, fq) { if (!AC) return; const s = AC.createBufferSource(); s.buffer = noiseBuf; const f = AC.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = fq; const q = AC.createGain(); q.gain.setValueAtTime(g, AC.currentTime); q.gain.exponentialRampToValueAtTime(.001, AC.currentTime + d); s.connect(f); f.connect(q); q.connect(master); s.start(); s.stop(AC.currentTime + d + .05); }
 function say(k) { if (!voiceOn || !sndOn || !window.speechSynthesis) return; try { if (speechSynthesis.pending) speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(CALLS[k].say); u.rate = 1.35; u.pitch = .9; u.volume = 1; speechSynthesis.speak(u); } catch (e) {} }
 function setSnd(on) { sndOn = on; try { localStorage.setItem('hp_snd', on ? '1' : '0'); } catch (e) {} if (master) master.gain.value = on ? .8 : 0; for (const id of ['#bSnd', '#mSnd']) $(id).textContent = 'Sound ' + (on ? 'on' : 'off'); if (!on && window.speechSynthesis) speechSynthesis.cancel(); }
-function setVoice(on) { voiceOn = on; try { localStorage.setItem('hp_voice', on ? '1' : '0'); } catch (e) {} for (const id of ['#bVoice', '#mVoice']) $(id).textContent = 'Voice ' + (on ? 'on' : 'off'); }
+function setVoice(on) { voiceOn = on; try { localStorage.setItem('hp_voice', on ? '1' : '0'); } catch (e) {} for (const id of ['#bVoice', '#mVoice']) $(id).textContent = 'Robot voice ' + (on ? 'on' : 'off'); }
 
 // ---------------------------------------------------------------- game state
 const S = { mode: 'attract', role: 'driver', phase: 'attract', idx: 0, R: null, W: null, car: null, bel: newBel(), t: 0, vt: 0, time: 0, cd: 0, ni: 0, stats: null, judge: false, sim: true, navHb: false, remoteHb: false, hbNow: false, brNow: false, ghost: null, netT: 0, rcT: 0, finT: 0, pitch: 0, flash: 0, ltT: 6, view: 'drive', weather: null, shake: 0, padH: 0, bookKey: '', bookEls: [], bookN: [], hudT: 0, popT: 0, hintT: 0, remoteStats: null, sel: 0, def: null, fp: true, lookY: 0, goT: 0 };
@@ -706,7 +736,9 @@ try { S.fp = localStorage.getItem('hp_fp') !== '0'; } catch (e) {}
 const EYE = new THREE.Vector3();
 const keys = {}, touch = {}, INP = { steer: 0, gas: 0, brake: 0, hb: false }, IDLE = { steer: 0, gas: 0, brake: 1, hb: false };
 const camT = { h: 0 };
-const humanNav = () => S.mode === 'nav' || (S.mode === 'net' && S.role === 'nav');
+const humanNav = () => S.mode === 'nav';
+const MAPLBL = { L3: 'HAIRPIN L', L2: 'HARD L', L1: 'MEDIUM L', L0: 'EASY L', R0: 'EASY R', R1: 'MEDIUM R', R2: 'HARD R', R3: 'HAIRPIN R', J: 'JUMP', KL: 'KEEP L', KR: 'KEEP R' };
+let mapT = 0, mapH = 0;
 
 function setLook(view) {
   const th = S.R.th, W = S.W, U = carMesh.userData; S.view = view;
@@ -740,11 +772,10 @@ function judge(k) {
   return q;
 }
 function doCall(k, remote) {
-  if (!CALLS[k] || (S.phase !== 'run' && S.phase !== 'count')) return;
+  if (!CALLS[k] || S.mode === 'net' || (S.phase !== 'run' && S.phase !== 'count')) return;
   let q = null; if (S.judge && !remote) q = judge(k);
-  chip(k, q); tone(660, .05, 'square', .05);
-  if (S.role === 'driver' || S.mode === 'nav') say(k);
-  if (S.mode === 'net' && S.role === 'nav' && !remote) send({ t: 'call', k });
+  if (S.mode === 'nav' || !voiceOn || !sndOn || !window.speechSynthesis) chip(k, q);
+  tone(660, .05, 'square', .05); say(k);
   if (k === 'B') S.bel.brakeT = 1.1; if (k === 'F') S.bel.flatT = 6;
 }
 function onEvent(k, remote) {
@@ -754,7 +785,7 @@ function onEvent(k, remote) {
   else if (k === 'reset') pop('BACK ON THE ROAD', 'warn');
   if (S.mode === 'net' && S.role === 'driver' && !remote) send({ t: 'ev', k });
 }
-function setHb(on) { if (S.navHb === on) return; S.navHb = on; const b = $('#pad button.hb'); if (b) b.classList.toggle('dn', on); if (S.mode === 'net' && S.role === 'nav') send({ t: 'hb', v: on ? 1 : 0 }); }
+function setHb(on) { if (S.navHb === on) return; S.navHb = on; const b = $('#pad button.hb'); if (b) b.classList.toggle('dn', on); $('#navHb').classList.toggle('dn', on); if (S.mode === 'net' && S.role === 'nav') send({ t: 'hb', v: on ? 1 : 0 }); }
 function humanInput() { INP.steer = ((keys.KeyD || keys.ArrowRight || touch.right) ? 1 : 0) - ((keys.KeyA || keys.ArrowLeft || touch.left) ? 1 : 0); INP.gas = (keys.KeyW || keys.ArrowUp || touch.gas) ? 1 : 0; INP.brake = (keys.KeyS || keys.ArrowDown || touch.brake) ? 1 : 0; if (keys.KeyR) { keys.KeyR = false; S.car.reset = true; } return INP; }
 function ghostStep(R, c, dt) {
   const g = S.ghost; if (!g) return; g.age += dt; const a = Math.min(g.age, .3), k = Math.min(1, dt * 12);
@@ -782,9 +813,9 @@ function fixed(h) {
   } else { ghostStep(R, c, h); S.hbNow = S.navHb; }
   if (S.phase === 'run') {
     if (S.mode === 'drive') { S.rcT -= h; const n = R.notes[S.ni]; if (n && n.s < R.finS) { const d = n.s - c.s; if (d < clamp(c.v * 3.1, 50, 140) && (S.rcT <= 0 || d < c.v * 1.3)) { doCall(n.k); S.rcT = .85; } } }
-    if (S.judge) while (S.ni < R.notes.length && c.s > R.notes[S.ni].s + 2) { const n = R.notes[S.ni]; if (!n.called && n.s < R.finS) { n.called = 'missed'; S.stats.missed++; if (humanNav()) { pop('MISSED: ' + CALLS[n.k].t, 'bad'); tone(180, .2, 'sawtooth', .08); } } S.ni++; }
+    while (S.ni < R.notes.length && c.s > R.notes[S.ni].s + 2) { const n = R.notes[S.ni]; if (S.judge && !n.called && n.s < R.finS) { n.called = 'missed'; S.stats.missed++; if (humanNav()) { pop('MISSED: ' + CALLS[n.k].t, 'bad'); tone(180, .2, 'sawtooth', .08); } } S.ni++; }
   }
-  if (S.phase === 'fin') { S.finT -= h; if (S.finT <= 0 && (S.mode !== 'net' || S.role === 'nav' || S.remoteStats || S.finT < -2.5)) showResults(); }
+  if (S.phase === 'fin') { S.finT -= h; if (S.finT <= 0) showResults(); }
 }
 
 // ---------------------------------------------------------------- per-frame visuals
@@ -795,7 +826,7 @@ function visuals(dt) {
   let pitch; if (c.air) pitch = clamp(c.vy * .03, -.3, .3); else pitch = Math.atan2(R.groundY(c.x + sh * 1.4, c.z - ch * 1.4) - R.groundY(c.x - sh * 1.4, c.z + ch * 1.4), 2.8);
   S.pitch += (pitch - S.pitch) * Math.min(1, dt * 12); carMesh.rotation.set(S.pitch, -c.h, 0, 'YXZ');
   const roll = c.crashT > 0 ? Math.sin(S.vt * 30) * .1 : clamp(c.w * c.v * .0045, -.11, .11); U.body.rotation.z += (roll - U.body.rotation.z) * Math.min(1, dt * 8);
-  const fpv = S.view === 'drive' && S.mode !== 'attract' && S.fp;
+  const nav = S.role === 'nav' && S.mode !== 'attract', fpv = S.view === 'drive' && S.mode !== 'attract' && (S.fp || nav);
   carMesh.visible = fpv || !(c.inv > 0 && c.crashT <= 0 && Math.floor(S.vt * 12) % 2 === 0);
   U.body.visible = !fpv; U.fp.visible = fpv; U.spin.rotation.z = -c.st * 1.7;
   U.wheels[0].h.rotation.y = U.wheels[1].h.rotation.y = -c.st * .42; for (const w of U.wheels) { w.w.rotation.x -= c.v * dt / .38; w.h.visible = !fpv; }
@@ -809,8 +840,8 @@ function visuals(dt) {
     camT.h += angd(c.h, camT.h) * Math.min(1, dt * 3); const s2 = Math.sin(camT.h), c2 = Math.cos(camT.h), lx = c.x + s2 * ahead, lz = c.z - c2 * ahead;
     cam.near = .3; cam.fov = 50; cam.up.set(s2, 0, -c2); cam.position.set(lx, c.y + Hc, lz); cam.lookAt(lx, c.y, lz);
   } else if (fpv) {
-    carMesh.updateMatrixWorld(); cam.position.copy(EYE.set(-.28, 1.3, -.35).applyMatrix4(carMesh.matrixWorld)); cam.quaternion.copy(carMesh.quaternion);
-    S.lookY += (-c.st * .13 - S.lookY) * Math.min(1, dt * 5); cam.rotateY(S.lookY); let rz = U.body.rotation.z * .6;
+    carMesh.updateMatrixWorld(); cam.position.copy(EYE.set(nav ? .28 : -.28, 1.3, -.35).applyMatrix4(carMesh.matrixWorld)); cam.quaternion.copy(carMesh.quaternion);
+    S.lookY += ((nav ? 0 : -c.st * .13) - S.lookY) * Math.min(1, dt * 5); cam.rotateY(S.lookY); let rz = U.body.rotation.z * .6;
     if (S.shake > 0) { S.shake -= dt; rz += (Math.random() - .5) * S.shake * .25; cam.rotateX((Math.random() - .5) * S.shake * .12); }
     cam.rotateZ(rz); cam.near = .08; cam.fov = 58 + c.v * .28; camT.h = c.h; S.W.dome.position.copy(cam.position);
   } else {
@@ -830,18 +861,42 @@ function visuals(dt) {
   if (AC) { const on = S.mode !== 'attract' && (S.phase === 'run' || S.phase === 'count' || S.phase === 'fin'), g = [0, 13, 23, 33, 46]; let gi = 0; while (gi < 3 && c.v > g[gi + 1]) gi++; const rpm = (c.v - g[gi]) / (g[gi + 1] - g[gi]); eng.frequency.setTargetAtTime(60 + rpm * 115 + gi * 10, AC.currentTime, .05); engG.gain.setTargetAtTime(on ? .07 : 0, AC.currentTime, .1); skidG.gain.setTargetAtTime(on && !c.air ? Math.min(.25, c.slip * .022 + c.v * (c.onRoad ? .0012 : .004)) : 0, AC.currentTime, .08); }
   // hud
   if (S.mode === 'attract') return;
+  if (S.role === 'nav') drawMap(dt);
   if (S.popT > 0) { S.popT -= dt; if (S.popT <= 0) $('#pop').classList.remove('on'); }
   if (S.hintT > 0) { S.hintT -= dt; if (S.hintT <= 0) $('#hint').className = ''; }
   if (S.goT > 0 && S.time > S.goT) { S.goT = 0; $('#count').className = ''; }
   S.hudT -= dt; if (S.hudT > 0) return; S.hudT = .07;
   $('#timer').textContent = fmt(S.time); const pr = clamp((c.s - R.start) / (R.finS - R.start), 0, 1) * 100; $('#prog i').style.width = pr + '%'; $('#prog b').style.left = pr + '%';
   $('#spd').textContent = Math.round(c.v * 3.6); $('#hbl').classList.toggle('on', S.hbNow);
+  if (S.mode === 'net') { let lv = 0; if (voice.an) { voice.an.getByteTimeDomainData(voice.buf); for (let i = 0; i < voice.buf.length; i += 4) lv = Math.max(lv, Math.abs(voice.buf[i] - 128)); } const v = $('#vox'); v.classList.toggle('talk', lv > 6); v.classList.toggle('off', !voice.on); v.lastChild.textContent = !voice.on ? 'No voice link' : S.role === 'driver' ? 'Co-driver' : 'Driver'; }
   if (S.role === 'nav') {
-    const list = []; for (let j = S.ni; j < R.notes.length && list.length < 3; j++) { if (R.notes[j].s > R.finS) break; list.push(R.notes[j]); }
+    const list = []; for (let j = S.ni; j < R.notes.length && list.length < 4; j++) { if (R.notes[j].s > R.finS) break; list.push(R.notes[j]); }
     const key = list.map(n => n.k + n.s).join('|');
-    if (key !== S.bookKey) { S.bookKey = key; $('#book').innerHTML = list.map((n, i) => `<div class="note" style="--c:${CALLS[n.k].c}">${icon(n.k, i ? 26 : 42)}<div><span>${CALLS[n.k].t}</span><small></small></div></div>`).join('') || '<div class="note" style="--c:#fff"><div><span>FINISH AHEAD</span><small>no more notes</small></div></div>'; S.bookEls = [...document.querySelectorAll('#book small')]; S.bookN = list; }
+    if (key !== S.bookKey) { S.bookKey = key; $('#book').innerHTML = list.map((n, i) => `<div class="note" style="--c:${CALLS[n.k].c}">${icon(n.k, i ? 24 : 38)}<div><span>${CALLS[n.k].t}</span><small></small></div></div>`).join('') || '<div class="note" style="--c:#fff"><div><span>FINISH AHEAD</span><small>no more notes</small></div></div>'; S.bookEls = [...document.querySelectorAll('#book small')]; S.bookN = list; }
     S.bookN.forEach((n, i) => { const d = Math.max(0, n.s - c.s); S.bookEls[i].textContent = 'in ' + Math.round(d / 5) * 5 + ' m'; if (!i) S.bookEls[0].closest('.note').classList.toggle('urgent', d < c.v * 2.4 && S.phase === 'run'); });
   }
+}
+
+function drawMap(dt) {
+  mapT -= dt; if (mapT > 0) return; mapT = .04;
+  const cv = $('#mapc'), W = cv.clientWidth, Hh = cv.clientHeight; if (!W || !Hh) return;
+  const R = S.R, c = S.car, dpr = Math.min(devicePixelRatio || 1, 2);
+  if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(Hh * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(Hh * dpr); }
+  const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  g.fillStyle = '#e6dcc4'; g.fillRect(0, 0, W, Hh);
+  g.strokeStyle = 'rgba(93,70,48,.13)'; g.lineWidth = 1; g.beginPath(); for (let x = 12; x < W; x += 26) { g.moveTo(x, 0); g.lineTo(x, Hh); } for (let y = 12; y < Hh; y += 26) { g.moveTo(0, y); g.lineTo(W, y); } g.stroke();
+  mapH += angd(c.h, mapH) * .25;
+  const sh = Math.sin(mapH), ch = Math.cos(mapH), sc = Hh / 250, cx = W / 2, cy = Hh * .85, i0 = Math.max(0, c.si - 22), i1 = Math.min(R.n - 1, c.si + 120);
+  const X = i => cx + ((R.px[i] - c.x) * ch + (R.pz[i] - c.z) * sh) * sc, Y = i => cy - ((R.px[i] - c.x) * sh - (R.pz[i] - c.z) * ch) * sc;
+  const path = (a, b) => { g.beginPath(); for (let i = a; i <= b; i++) { if (i === a) g.moveTo(X(i), Y(i)); else g.lineTo(X(i), Y(i)); } };
+  const pill = (t, x, y, col, right) => { const tw = g.measureText(t).width + 12; let bx = right ? x + 13 : x - 13 - tw; if (bx < 3) bx = x + 13; if (bx + tw > W - 3) bx = x - 13 - tw; g.fillStyle = 'rgba(16,21,31,.93)'; g.beginPath(); if (g.roundRect) g.roundRect(bx, y - 9, tw, 18, 5); else g.rect(bx, y - 9, tw, 18); g.fill(); g.fillStyle = col; g.fillText(t, bx + 6, y + 1); };
+  g.lineCap = 'round'; g.lineJoin = 'round';
+  path(i0, i1); g.strokeStyle = '#3b3329'; g.lineWidth = 13; g.stroke(); g.strokeStyle = '#fbf6ea'; g.lineWidth = 8; g.stroke();
+  for (const n of R.notes) { const a = Math.max(i0, Math.floor(n.s / DS)), b = Math.min(i1, Math.ceil(n.sEnd / DS)); if (b <= a) continue; path(a, b); g.strokeStyle = CALLS[n.k].c; g.lineWidth = 8; g.stroke(); }
+  g.font = '800 11px Rubik, sans-serif'; g.textBaseline = 'middle';
+  R.notes.forEach((n, j) => { const i = Math.round(n.s / DS); if (i < c.si - 3 || i > i1 || n.s > R.finS) return; pill(MAPLBL[n.k], X(i), Y(i), CALLS[n.k].c, j % 2 === 1); });
+  const fi = Math.round(R.finS / DS); if (fi >= i0 && fi <= i1) pill('FINISH', X(fi), Y(fi), '#ffffff', true);
+  g.save(); g.translate(cx, cy); g.rotate(angd(c.h, mapH)); g.beginPath(); g.moveTo(0, -12); g.lineTo(8.5, 9); g.lineTo(0, 4); g.lineTo(-8.5, 9); g.closePath(); g.fillStyle = '#ff5a1f'; g.strokeStyle = '#10151f'; g.lineWidth = 2.5; g.fill(); g.stroke(); g.restore();
 }
 
 // ---------------------------------------------------------------- screens and flow
@@ -860,20 +915,21 @@ function startGame(o) {
   audioInit(); showScreen('load'); S.phase = 'load';
   setTimeout(() => {
     const def = o.def || stageDef(o.idx); S.mode = o.mode; S.role = o.role; S.idx = def.idx;
-    setupStage(def, o.role === 'nav' ? 'map' : 'drive');
-    S.judge = o.mode !== 'net' || o.role === 'nav'; S.sim = o.mode !== 'net' || o.role === 'driver'; S.phase = 'count'; S.cd = 3.7; S.goT = 0; S.netT = 0; S.bookKey = 'x'; S.hudT = 0;
-    document.body.className = 'play role-' + o.role + (TOUCH ? ' touch' : '') + (o.mode === 'drive' ? ' solo' : '');
+    setupStage(def, 'drive'); mapH = S.car.h; mapT = 0;
+    S.judge = o.mode !== 'net'; S.sim = o.mode !== 'net' || o.role === 'driver'; S.phase = 'count'; S.cd = 3.7; S.goT = 0; S.netT = 0; S.bookKey = 'x'; S.hudT = 0;
+    document.body.className = 'play role-' + o.role + (TOUCH ? ' touch' : '') + (o.mode === 'drive' ? ' solo' : '') + (o.mode === 'net' ? ' net' : '') + (o.mode === 'net' && o.role === 'nav' ? ' nopad' : '');
+    voiceUI();
     $('#calls').innerHTML = ''; $('#pop').className = ''; $('#count').className = ''; $('#count').textContent = '';
     $('#stg').textContent = STAGES[def.idx].name + ' · ' + (o.role === 'nav' ? 'co-driver' : 'driver'); $('#bMenu').textContent = o.mode === 'net' ? 'Leave' : 'Menu';
     showScreen(null); measurePad();
-    hint(o.role === 'nav' ? 'Read the notes at the top. Press the matching button before the car gets there. Hold the handbrake in hairpins.' : TOUCH ? 'Steer on the left, gas and brake on the right. Listen for the calls.' : 'W gas · S brake · A/D steer · R back on the road · C view' + (o.mode === 'drive' ? ' · Space handbrake' : ''), 7);
+    hint(o.role === 'nav' ? (o.mode === 'net' ? 'Read the pace notes and the map out loud for your driver. Hold ' + (TOUCH ? 'the button' : 'Space') + ' for the handbrake in hairpins.' : 'Press the matching button before the car reaches each corner. Hold the handbrake in hairpins.') : TOUCH ? 'Steer on the left, gas and brake on the right. Listen for the calls.' : 'W gas · S brake · A/D steer · R back on the road · C view' + (o.mode === 'drive' ? ' · Space handbrake' : ' · listen to your co-driver'), 7);
   }, 40);
 }
-function measurePad() { S.padH = document.body.classList.contains('role-nav') ? $('#pad').offsetHeight : 0; document.documentElement.style.setProperty('--padH', S.padH + 'px'); }
+function measurePad() { S.padH = document.body.classList.contains('role-nav') && !document.body.classList.contains('nopad') ? $('#pad').offsetHeight : 0; document.documentElement.style.setProperty('--padH', S.padH + 'px'); }
 function resultRows() {
-  const R = S.R, t = S.time, isBest = S.resBest, prev = S.resPrev, st = S.mode === 'net' && S.role === 'driver' ? S.remoteStats : S.stats;
+  const R = S.R, t = S.time, isBest = S.resBest, prev = S.resPrev, st = S.mode === 'nav' ? S.stats : null;
   let rows = `<div class="top"><span>Stage time${isBest ? ' · new best' : ''}</span><b>${fmt(t)}</b></div><div><span>Gold / silver / bronze</span><b>${fmt(R.par * MEDAL[0])} / ${fmt(R.par * MEDAL[1])} / ${fmt(R.par * MEDAL[2])}</b></div><div><span>Crashes and resets</span><b>${S.car.crashes}</b></div>`;
-  if (S.mode !== 'drive' && st) { const onTime = st.good + st.early; rows += `<div><span>Corners called on time</span><b>${onTime} of ${R.total}</b></div><div><span>Late / missed / wrong</span><b>${st.late} / ${st.missed} / ${st.wrong}</b></div>`; }
+  if (st) { const onTime = st.good + st.early; rows += `<div><span>Corners called on time</span><b>${onTime} of ${R.total}</b></div><div><span>Late / missed / wrong</span><b>${st.late} / ${st.missed} / ${st.wrong}</b></div>`; }
   if (prev && !isBest) rows += `<div><span>Your best</span><b>${fmt(prev)}</b></div>`;
   $('#rRows').innerHTML = rows;
 }
@@ -896,6 +952,50 @@ const MEDAL = [1.2, 1.4, 1.7];
 
 // ---------------------------------------------------------------- playing together
 const net = { peer: null, conn: null, host: false, code: '', ready: false, msg: '' }, L = { hostDrives: true, stage: 0 };
+const voice = { local: null, pending: null, call: null, mic: false, muted: false, on: false, tap: false, rmic: null, an: null, buf: null };
+const MICOPT = { audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } };
+function silentStream() { audioInit(); try { return AC.createMediaStreamDestination().stream; } catch (e) { return new MediaStream(); } }
+function voiceLocal() {
+  if (!voice.pending) voice.pending = (async () => {
+    try { voice.local = await navigator.mediaDevices.getUserMedia(MICOPT); voice.mic = true; } catch (e) { voice.local = silentStream(); voice.mic = false; }
+    return voice.local;
+  })();
+  return voice.pending.then(st => { send({ t: 'mic', ok: voice.mic }); voiceUI(); return st; });
+}
+function hookCall(call) {
+  if (!call) return; if (voice.call && voice.call !== call) try { voice.call.close(); } catch (e) {}
+  voice.call = call;
+  call.on('stream', rs => {
+    const a = $('#rAudio'); a.srcObject = rs; voice.on = true; const pr = a.play(); if (pr && pr.catch) pr.catch(() => { voice.tap = true; voiceUI(); });
+    try { audioInit(); voice.an = AC.createAnalyser(); voice.an.fftSize = 256; AC.createMediaStreamSource(rs).connect(voice.an); voice.buf = new Uint8Array(128); } catch (e) { voice.an = null; }
+    voiceUI();
+  });
+  call.on('close', () => { if (voice.call === call) { voice.call = null; voice.on = false; voice.an = null; voiceUI(); } });
+  call.on('error', () => {});
+}
+function voiceConnect() { voiceLocal().then(st => { if (net.host && net.conn && net.peer) hookCall(net.peer.call(net.conn.peer, st)); }); }
+function onCall(call) { voiceLocal().then(st => { if (!net.peer) return; call.answer(st); hookCall(call); }); }
+function voiceDrop() { try { if (voice.call) voice.call.close(); } catch (e) {} voice.call = null; voice.on = false; voice.an = null; voice.rmic = null; voice.tap = false; }
+function voiceStop() { voiceDrop(); if (voice.local) voice.local.getTracks().forEach(t => t.stop()); voice.local = null; voice.pending = null; voice.mic = false; voice.muted = false; $('#rAudio').srcObject = null; }
+async function micRetry() {
+  try {
+    const st = await navigator.mediaDevices.getUserMedia(MICOPT), tr = st.getAudioTracks()[0], pc = voice.call && voice.call.peerConnection;
+    if (pc) { const snd = pc.getSenders().find(x => x.track && x.track.kind === 'audio') || pc.getSenders()[0]; if (snd) await snd.replaceTrack(tr); }
+    voice.local = st; voice.pending = Promise.resolve(st); voice.mic = true; voice.muted = false;
+  } catch (e) { voice.mic = false; }
+  send({ t: 'mic', ok: voice.mic }); voiceUI();
+}
+function voiceUI() {
+  let t = '', b = '';
+  if (!net.conn) t = 'Voice chat starts when your friend joins. You will each be asked to allow the microphone.';
+  else if (voice.tap) { t = 'Sound from your friend is paused by the browser.'; b = 'Turn on sound'; }
+  else if (!voice.local) t = 'Asking for your microphone…';
+  else if (!voice.mic) { t = 'Your microphone is blocked or missing, so your friend cannot hear you. Allow it for this page, then press the button.'; b = 'Try microphone again'; }
+  else if (!voice.on) t = 'Connecting voice chat…';
+  else t = voice.rmic === false ? 'Voice chat is on, but your friend has no working microphone yet.' : 'Voice chat is on. Say hello to check you can hear each other.';
+  $('#vStat').textContent = t; $('#vBtn').style.display = b ? '' : 'none'; $('#vBtn').textContent = b;
+  $('#bMic').textContent = !voice.mic ? 'Mic blocked' : voice.muted ? 'Mic off' : 'Mic on';
+}
 function loadPeer() { return new Promise((res, rej) => { if (window.Peer) return res(); const s = document.createElement('script'); s.src = 'https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js'; s.onload = res; s.onerror = () => rej(new Error('load')); document.head.appendChild(s); }); }
 function send(m) { if (net.conn && net.conn.open) try { net.conn.send(m); } catch (e) {} }
 function sendLobby() { send({ t: 'lobby', hd: L.hostDrives, st: L.stage }); }
@@ -907,24 +1007,27 @@ async function openRoom(code) {
   const p = new Peer('hairpin-panic-' + code, { debug: 0 }); net.peer = p;
   p.on('open', () => { net.ready = true; net.msg = ''; lobbyRender(); });
   p.on('connection', c => { if (net.conn) { c.on('open', () => { c.send({ t: 'full' }); setTimeout(() => c.close(), 400); }); return; } hook(c); });
+  p.on('call', onCall);
   p.on('error', e => { if (e.type === 'unavailable-id') { try { p.destroy(); } catch (x) {} joinAsGuest(); } else if (!net.ready) { net.msg = 'Connection problem (' + e.type + '). Try again in a moment.'; lobbyRender(); } });
 }
 function joinAsGuest() {
   net.host = false; net.msg = 'Joining the room…'; lobbyRender();
   const p = new Peer(undefined, { debug: 0 }); net.peer = p;
   p.on('open', () => hook(p.connect('hairpin-panic-' + net.code, { reliable: true })));
+  p.on('call', onCall);
   p.on('error', e => { net.msg = e.type === 'peer-unavailable' ? 'That room is not open any more. Ask your friend for a new link.' : 'Connection problem (' + e.type + ').'; lobbyRender(); });
 }
 function hook(c) {
-  c.on('open', () => { if (net.conn && net.conn !== c) { c.close(); return; } net.conn = c; net.ready = true; net.msg = ''; if (net.host) sendLobby(); lobbyRender(); tone(660, .1, 'sine', .1, 0, 990); });
+  c.on('open', () => { if (net.conn && net.conn !== c) { c.close(); return; } net.conn = c; net.ready = true; net.msg = ''; if (net.host) sendLobby(); lobbyRender(); tone(660, .1, 'sine', .1, 0, 990); if (net.host) voiceConnect(); else voiceLocal(); });
   c.on('data', onMsg);
-  c.on('close', () => { if (net.conn !== c) return; net.conn = null; if (!net.peer) return; if (net.host) { net.msg = 'Your friend left. The link still works if they want to come back.'; toLobby(); } else { net.msg = 'The host closed the room.'; toLobby(); } });
+  c.on('close', () => { if (net.conn !== c) return; net.conn = null; voiceDrop(); if (!net.host) voiceStop(); if (!net.peer) return; if (net.host) { net.msg = 'Your friend left. The link still works if they want to come back.'; toLobby(); } else { net.msg = 'The host closed the room.'; toLobby(); } });
   c.on('error', () => {});
 }
 const fin = v => typeof v === 'number' && isFinite(v);
 function onMsg(m) {
   if (!m || typeof m !== 'object') return;
   if (m.t === 'full') { net.msg = 'That room already has two people in it.'; lobbyRender(); }
+  else if (m.t === 'mic') { voice.rmic = !!m.ok; voiceUI(); }
   else if (m.t === 'lobby' && !net.host) { L.hostDrives = !!m.hd; L.stage = clamp(m.st | 0, 0, STAGES.length - 1); if (S.mode === 'net' && S.phase !== 'attract') toLobby(); else lobbyRender(); }
   else if (m.t === 'start' && !net.host) { const idx = clamp(m.st | 0, 0, STAGES.length - 1); L.hostDrives = !!m.hd; L.stage = idx; startGame({ mode: 'net', role: m.hd ? 'nav' : 'driver', def: stageDef(idx, { seed: m.seed | 0, theme: String(m.theme) }) }); }
   else if (S.mode !== 'net') return;
@@ -942,9 +1045,9 @@ function lobbyRender() {
   $('#seatDn').textContent = iDrive ? 'You' : other; $('#seatNn').textContent = iDrive ? other : 'You'; $('#seatD').classList.toggle('me', iDrive); $('#seatN').classList.toggle('me', !iDrive);
   $('#lStat').textContent = net.msg || (net.host ? (con ? 'Your friend is here. Pick a stage and start.' : net.ready ? 'The room is open. Send the link to your friend.' : 'Opening the room…') : (con ? 'Connected. The host picks the stage and starts.' : 'Joining the room…'));
   $('#lStart').style.display = net.host ? '' : 'none'; $('#lStart').disabled = !con; $('#lSwap').style.display = net.host ? '' : 'none';
-  stageCards($('#lStages'), L.stage, i => { if (!net.host) return; L.stage = i; sendLobby(); lobbyRender(); }); $('#lStages').classList.toggle('lock', !net.host);
+  stageCards($('#lStages'), L.stage, i => { if (!net.host) return; L.stage = i; sendLobby(); lobbyRender(); }); $('#lStages').classList.toggle('lock', !net.host); voiceUI();
 }
-function leaveRoom() { const p = net.peer; net.peer = null; try { if (net.conn) net.conn.close(); } catch (e) {} try { if (p) p.destroy(); } catch (e) {} net.conn = null; net.ready = false; net.code = ''; net.msg = ''; try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} toMenu(); }
+function leaveRoom() { const p = net.peer; net.peer = null; voiceStop(); try { if (net.conn) net.conn.close(); } catch (e) {} try { if (p) p.destroy(); } catch (e) {} net.conn = null; net.ready = false; net.code = ''; net.msg = ''; try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} toMenu(); }
 const newCode = () => { const a = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; let s = ''; for (let i = 0; i < 5; i++) s += a[Math.floor(Math.random() * a.length)]; return s; };
 
 // ---------------------------------------------------------------- input and buttons
@@ -966,7 +1069,7 @@ addEventListener('keydown', e => {
   if (playing && (e.code === 'Space' || e.code.startsWith('Arrow'))) e.preventDefault();
   if (e.repeat) return; keys[e.code] = true;
   if (playing && e.code === 'KeyC' && S.role === 'driver') flipView();
-  if (playing && S.role === 'nav') { if (e.code === 'Space') setHb(true); else if (KEYMAP[e.code]) { const k = KEYMAP[e.code]; doCall(k); const b = $('#pad button[data-k="' + k + '"]'); if (b) { b.classList.add('dn'); setTimeout(() => b.classList.remove('dn'), 130); } } }
+  if (playing && S.role === 'nav') { if (e.code === 'Space') setHb(true); else if (S.mode === 'nav' && KEYMAP[e.code]) { const k = KEYMAP[e.code]; doCall(k); const b = $('#pad button[data-k="' + k + '"]'); if (b) { b.classList.add('dn'); setTimeout(() => b.classList.remove('dn'), 130); } } }
 });
 addEventListener('keyup', e => { keys[e.code] = false; if (e.code === 'Space' && S.role === 'nav') setHb(false); });
 addEventListener('blur', () => { for (const k in keys) keys[k] = false; setHb(false); });
@@ -981,6 +1084,9 @@ $('#bMenu').onclick = () => { $('#bMenu').blur(); document.body.classList.remove
 for (const id of ['#bSnd', '#mSnd']) $(id).onclick = () => { audioInit(); $(id).blur(); setSnd(!sndOn); };
 for (const id of ['#bVoice', '#mVoice']) $(id).onclick = () => { $(id).blur(); setVoice(!voiceOn); };
 $('#lCopy').onclick = () => { const i = $('#lLink'); i.select(); const done = () => { $('#lCopy').textContent = 'Copied'; setTimeout(() => $('#lCopy').textContent = 'Copy link', 1500); }; if (navigator.clipboard) navigator.clipboard.writeText(i.value).then(done, () => { try { document.execCommand('copy'); done(); } catch (e) {} }); else { try { document.execCommand('copy'); done(); } catch (e) {} } };
+{ const b = $('#navHb'); b.addEventListener('pointerdown', e => { e.preventDefault(); setHb(true); try { b.setPointerCapture(e.pointerId); } catch (x) {} }); for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) b.addEventListener(ev, () => setHb(false)); }
+$('#vBtn').onclick = () => { if (voice.tap) { voice.tap = false; const pr = $('#rAudio').play(); if (pr && pr.catch) pr.catch(() => {}); voiceUI(); } else micRetry(); };
+$('#bMic').onclick = () => { $('#bMic').blur(); if (!voice.mic) { micRetry(); return; } voice.muted = !voice.muted; if (voice.local) voice.local.getAudioTracks().forEach(t => { t.enabled = !voice.muted; }); voiceUI(); };
 $('#lSwap').onclick = () => { L.hostDrives = !L.hostDrives; sendLobby(); lobbyRender(); };
 $('#lStart').onclick = hostStart;
 $('#lLeave').onclick = leaveRoom;
@@ -993,12 +1099,13 @@ function frame(now) {
   requestAnimationFrame(frame); const dt = Math.min(.05, (now - last) / 1000); last = now;
   if (S.phase !== 'load') { acc += dt; while (acc >= H) { fixed(H); acc -= H; } visuals(dt); renderer.render(scene, cam); }
 }
+if (TOUCH) $('#navHb small').textContent = 'hold';
 setSnd(sndOn); setVoice(voiceOn); resize(); menuRender(); attract(0);
 const hashCode = () => (location.hash || '').replace('#', '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8);
 if (hashCode().length >= 4) openRoom(hashCode());
 addEventListener('hashchange', () => { const c = hashCode(); if (c.length >= 4 && !net.peer && S.mode === 'attract') openRoom(c); });
 requestAnimationFrame(frame);
-window.__hp = { S, net, L, simulate, stageDef, buildStage, doCall, startGame, stepCar, robotDrive, newCar, newBel, perfectCalls, resetNotes, H, step(n) { for (let i = 0; i < n; i++) fixed(H); visuals(.016); renderer.render(scene, cam); } };
+window.__hp = { S, net, L, voice, simulate, stageDef, buildStage, doCall, startGame, stepCar, robotDrive, newCar, newBel, perfectCalls, resetNotes, H, step(n) { for (let i = 0; i < n; i++) fixed(H); visuals(.016); renderer.render(scene, cam); } };
 })();
 </script>
 </body>
