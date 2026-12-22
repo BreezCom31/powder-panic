@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Powder Panic</title>
-<meta name="claude:search" content="Powder Panic is a 3D third-person downhill skiing survival game for two to four players. Each skier dodges trees, rocks and snowmen, hits jump ramps and booster pads, uses jump, turbo and blast abilities, can bump the other skier off line, and tries to outrun an avalanche; the last one standing wins. Play two-player split-screen on one keyboard, live with up to four players on separate devices, or solo. Low-poly snowy mountain look; an endless runner / ski race.">
+<meta name="claude:search" content="Powder Panic is a 3D third-person downhill skiing survival game for two to four players. Each skier dodges trees, rocks and snowmen, hits jump ramps and booster pads, uses jump, turbo and blast abilities and rare glider pickups, can bump the other skier off line, and tries to outrun an avalanche; the last one standing wins. Play two-player split-screen on one keyboard, live with up to four players on separate devices, or solo. Low-poly snowy mountain look; an endless runner / ski race.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Rubik:ital,wght@0,400;0,600;0,800;1,800;1,900&display=swap" rel="stylesheet">
 <style>
@@ -36,14 +36,15 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
 .gap.danger .lbl{color:#d81e1e;animation:pulse .4s infinite alternate}
 @keyframes shake{from{margin-left:-2px}to{margin-left:2px}}
 @keyframes pulse{from{opacity:1}to{opacity:.45}}
-.msg{position:absolute;left:0;right:0;top:42%;text-align:center;font-weight:900;font-style:italic;font-size:clamp(30px,6vw,72px);color:#fff;-webkit-text-stroke:2px #0e2a47;paint-order:stroke fill;text-shadow:0 4px 0 rgba(14,42,71,.35);opacity:0;transition:opacity .15s}
-.spec{position:absolute;left:50%;top:calc(var(--barTop,10px) + 56px);transform:translateX(-50%);display:flex;align-items:center;gap:10px;background:rgba(14,42,71,.84);color:#fff;border-radius:14px;padding:7px 8px 7px 14px;font-weight:800;font-size:clamp(12px,1.5vw,15px);white-space:nowrap;max-width:96%}
+.msg{position:absolute;left:0;right:0;top:calc(var(--barTop,10px) + 52px);text-align:center;font-weight:900;font-style:italic;font-size:clamp(24px,4.2vw,50px);line-height:1;color:#fff;-webkit-text-stroke:2px #0e2a47;paint-order:stroke fill;text-shadow:0 4px 0 rgba(14,42,71,.35);opacity:0;transition:opacity .15s}
+.spec{position:absolute;left:50%;top:calc(var(--barTop,10px) + 112px);transform:translateX(-50%);display:flex;align-items:center;gap:10px;background:rgba(14,42,71,.84);color:#fff;border-radius:14px;padding:7px 8px 7px 14px;font-weight:800;font-size:clamp(12px,1.5vw,15px);white-space:nowrap;max-width:96%}
 .spec button{pointer-events:auto;border:0;border-radius:10px;background:#e5484d;color:#fff;font:800 13px Rubik,system-ui,sans-serif;padding:6px 10px;cursor:pointer;display:flex;align-items:center;gap:6px}
 .spec kbd{background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.45);border-bottom-width:2px;color:#fff}
 @media (pointer:coarse){.spec kbd{display:none}}
 .abil{position:absolute;left:50%;bottom:48px;transform:translateX(-50%);display:flex;gap:8px}
 .ab{pointer-events:auto;position:relative;overflow:hidden;border:0;border-radius:12px;background:rgba(14,42,71,.8);color:#fff;font:800 13px Rubik,system-ui,sans-serif;padding:6px 10px;display:flex;align-items:center;gap:6px;cursor:pointer;opacity:.6;touch-action:none;white-space:nowrap}
 .ab.ready{opacity:1;box-shadow:0 0 0 2px rgba(255,255,255,.55)}
+.ab.gl{background:#b77900}.ab.gl.ready{box-shadow:0 0 0 2px #ffe066,0 0 14px 3px rgba(255,205,50,.95)}
 .ab i{position:absolute;inset:0;background:rgba(255,255,255,.3);transform-origin:bottom;transform:scaleY(0)}
 .ab kbd{position:relative;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.4);border-bottom-width:2px;color:#fff;min-width:20px}
 .ab span{position:relative}
@@ -116,10 +117,10 @@ ul.list li.win{background:#fff3c4}
       <button class="btn ghost" id="bSolo" type="button">Solo practice<small id="bestLbl">Beat your best distance</small></button>
     </div>
     <div class="keys">
-      <div><b>Player 1</b><kbd>A</kbd><kbd>D</kbd> steer &nbsp; <kbd>W</kbd> tuck &nbsp; <kbd>S</kbd> brake<br><kbd>Space</kbd> jump &nbsp; <kbd>E</kbd> turbo &nbsp; <kbd>Q</kbd> blast</div>
-      <div><b>Player 2</b><kbd>&larr;</kbd><kbd>&rarr;</kbd> steer &nbsp; <kbd>&uarr;</kbd> tuck &nbsp; <kbd>&darr;</kbd> brake<br><kbd>/</kbd> jump &nbsp; <kbd>.</kbd> turbo &nbsp; <kbd>,</kbd> blast</div>
+      <div><b>Player 1</b><kbd>A</kbd><kbd>D</kbd> steer &nbsp; <kbd>W</kbd> tuck &nbsp; <kbd>S</kbd> brake<br><kbd>Space</kbd> jump &nbsp; <kbd>E</kbd> turbo &nbsp; <kbd>Q</kbd> blast &nbsp; <kbd>F</kbd> glide</div>
+      <div><b>Player 2</b><kbd>&larr;</kbd><kbd>&rarr;</kbd> steer &nbsp; <kbd>&uarr;</kbd> tuck &nbsp; <kbd>&darr;</kbd> brake<br><kbd>/</kbd> jump &nbsp; <kbd>.</kbd> turbo &nbsp; <kbd>,</kbd> blast &nbsp; <kbd>M</kbd> glide</div>
     </div>
-    <p class="tip">Ski into the other player to bump them off line. <b>Jump</b> clears rocks and snowmen, <b>Turbo</b> is a burst of speed, <b>Blast</b> shoves a nearby rival sideways. Yellow arrow pads fire you forward. Trees always stop you, and every crash lets the avalanche catch up. Buried first? You ride along as a spectator until the round ends. On a phone or tablet: hold the left or right side of the screen to steer, both sides to tuck, and tap the round buttons for abilities.</p>
+    <p class="tip">Ski into the other player to bump them off line. <b>Jump</b> clears rocks and snowmen, <b>Turbo</b> is a burst of speed, <b>Blast</b> shoves a nearby rival sideways. Yellow arrow pads fire you forward. Rare golden gliders, marked by a beam of light, let you soar above the trees for a few seconds when you choose. Everyone is chased by the same avalanche, so being in front keeps you safer. Trees always stop you, and every crash lets the avalanche catch up. Buried first? You ride along as a spectator until the round ends. On a phone or tablet: hold the left or right side of the screen to steer, both sides to tuck, and tap the round buttons for abilities.</p>
   </div>
 </div>
 
@@ -164,7 +165,7 @@ const THREE = window.THREE;
 if (!THREE) { document.body.insertAdjacentHTML('beforeend', '<div class="overlay"><div class="card"><h2>Could not load 3D engine</h2><p class="sub">Check your connection and reload.</p></div></div>'); return; }
 
 /* ---------- constants ---------- */
-const SLOPE = 0.34, CHUNK = 40, HALF_W = 42, MAX_GAP = 100, RAMP_H = 1.3;
+const SLOPE = 0.34, CHUNK = 40, HALF_W = 42, MAX_GAP = 250, AV_START = 120, GLIDE_T = 3.2, GLIDE_H = 14, RAMP_H = 1.3;
 const FOG = 0xdcecf9;
 const COLORS = [0xe5484d, 0x1b6fd1, 0x2fa866, 0xf2a01f, 0x9b51e0, 0x14b8b8];
 const CSS_COL = COLORS.map(c => '#' + c.toString(16).padStart(6, '0'));
@@ -312,6 +313,15 @@ function pad(bk, bk2, x, z) {
   for (const s of [-1, 1]) part(bk2, _base, G.box, C.padEdge, s * 1.7, .1, 0, .16, .06, 5.4);
   for (let k = 0; k < 3; k++) { TRS(_l, 0, .1, 1.3 - k * 1.7, 0, 0, 0, 1, 1, 1); _m.multiplyMatrices(_base, _l); bk2.add(G.chev, _m, k % 2 ? C.padB : C.padA); }
 }
+const pickGem = new THREE.OctahedronGeometry(.6), pickBeam = new THREE.CylinderGeometry(.55, .55, 18, 8, 1, true);
+const pickWing = (() => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([0, 0, -.5, -1.5, .25, .45, 0, 0, .25, 0, 0, -.5, 0, 0, .25, 1.5, .25, .45], 3)); return g; })();
+const pickGold = new THREE.MeshBasicMaterial({ color: 0xffc928 }), pickWhite = new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide }), pickGlow = new THREE.MeshBasicMaterial({ color: 0xffe066, transparent: true, opacity: .26, depthWrite: false, side: THREE.DoubleSide });
+function makePickup(x, z) { // rare glider: a spinning gold gem with wings under a tall beam so it can be spotted from far off
+  const grp = new THREE.Group(), gem = new THREE.Group(); grp.position.set(x, 0, z); grp.rotation.x = SLOPE;
+  gem.add(new THREE.Mesh(pickGem, pickGold), new THREE.Mesh(pickWing, pickWhite)); gem.position.y = 1.6;
+  const beam = new THREE.Mesh(pickBeam, pickGlow); beam.position.y = 9; grp.add(gem, beam); world.add(grp);
+  return { x, z, taken: false, mesh: grp, gem };
+}
 function startGate(bk) {
   TRS(_base, 0, 0, -12, SLOPE, 0, 0, 1, 1, 1);
   for (const s of [-1, 1]) part(bk, _base, G.cyl, C.red, s * 9, 3, 0, .22, 6, .22);
@@ -328,7 +338,7 @@ function genChunk(i) {
   const bk = new Baker(), bk2 = new Baker(), obs = [], ramps = [], pads = [], z0 = -i * CHUNK;
   for (const s of [-1, 1]) for (let c = 0; c < 5; c++) for (let r = 0; r < 6; r++) {
     const x = s * (HALF_W + 3 + c * 6 + R(-1.6, 1.6)), z = z0 - (r + rng()) * CHUNK / 6, sc = R(1.05, 1.8);
-    tree(bk, x, z, sc, rng); if (c < 2) obs.push({ x, z, r: .7 * sc, h: 1e9 });
+    tree(bk, x, z, sc, rng); if (c < 2) obs.push({ x, z, r: .7 * sc, h: 5.2 * sc });
   }
   if (i === 0) startGate(bk);
   const n = i < 1 ? 0 : Math.min(5 + i * .55, 19) | 0; let hasRamp = false;
@@ -337,7 +347,7 @@ function genChunk(i) {
     if (t >= .9 && !hasRamp) { hasRamp = true; ramp(bk, x, z); ramps.push({ x, z }); }
     else if (t >= .78 && t < .9) { snowman(bk, x, z, rng); obs.push({ x, z, r: .8, h: 1.7 }); }
     else if (t >= .56 && t < .78) { const s = R(1, 1.7); rock(bk, x, z, s, rng); obs.push({ x, z, r: 1.05 * s, h: .95 * s }); }
-    else { const sc = R(.85, 1.45); tree(bk, x, z, sc, rng); obs.push({ x, z, r: .62 * sc, h: 1e9 }); }
+    else { const sc = R(.85, 1.45); tree(bk, x, z, sc, rng); obs.push({ x, z, r: .62 * sc, h: 5.2 * sc }); }
   }
   if (i >= 1 && rng() < .6) for (let tries = 0; tries < 8; tries++) { // a booster pad with a clear run-out
     const x = R(-HALF_W + 4, HALF_W - 4), z = z0 - R(4, CHUNK - 4); let ok = true;
@@ -345,11 +355,17 @@ function genChunk(i) {
     for (const r of ramps) if (Math.abs(r.x - x) < 5 && Math.abs(r.z - z) < 7) ok = false;
     if (ok) { pad(bk, bk2, x, z); pads.push({ x, z }); break; }
   }
+  let pick = null;
+  if (i >= 8 && rng() < .04) for (let tries = 0; tries < 8; tries++) { // about one glider per kilometre
+    const x = R(-HALF_W + 6, HALF_W - 6), z = z0 - R(4, CHUNK - 4); let ok = true;
+    for (const o of obs) if (Math.abs(o.x - x) < 3 + o.r && Math.abs(o.z - z) < 5) { ok = false; break; }
+    if (ok) { pick = makePickup(x, z); break; }
+  }
   const mesh = bk.mesh(worldMat); mesh.frustumCulled = false; world.add(mesh);
   const mesh2 = bk2.p.length ? bk2.mesh(padMat) : null; if (mesh2) { mesh2.frustumCulled = false; world.add(mesh2); }
-  return { mesh, mesh2, obs, ramps, pads };
+  return { mesh, mesh2, obs, ramps, pads, pick };
 }
-function dropChunk(c) { world.remove(c.mesh); c.mesh.geometry.dispose(); if (c.mesh2) { world.remove(c.mesh2); c.mesh2.geometry.dispose(); } }
+function dropChunk(c) { world.remove(c.mesh); c.mesh.geometry.dispose(); if (c.mesh2) { world.remove(c.mesh2); c.mesh2.geometry.dispose(); } if (c.pick) world.remove(c.pick.mesh); }
 function clearChunks() { for (const c of chunks.values()) dropChunk(c); chunks.clear(); }
 function ensureChunks(list) {
   const need = new Set();
@@ -383,6 +399,11 @@ function makeSkier(color) {
   const head = new THREE.Mesh(new THREE.IcosahedronGeometry(.2, 1), skin); head.position.set(0, 1.45, -.26); body.add(head);
   const helm = new THREE.Mesh(new THREE.IcosahedronGeometry(.235, 1), jacket); helm.position.set(0, 1.5, -.22); body.add(helm);
   box(.34, .1, .1, dark, 0, 1.47, -.43);
+  const tri = (pts, m) => { const wg = new THREE.BufferGeometry(); wg.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3)); wg.computeVertexNormals(); return new THREE.Mesh(wg, m); };
+  const wing = new THREE.Group(), gold = new THREE.MeshLambertMaterial({ color: 0xffd23f, side: THREE.DoubleSide }); // a delta glider, pitched nose-up so the chasing camera sees its top
+  wing.add(tri([0, 0, -1.7, -2.7, .2, 1.2, 0, 0, .7, 0, 0, -1.7, 0, 0, .7, 2.7, .2, 1.2], gold), tri([0, .02, -1.7, -.45, .02, .78, .45, .02, .78], jacket));
+  wing.position.set(0, 2.1, .2); wing.rotation.x = .45; wing.visible = false; g.add(wing); g.userData.wing = wing;
+  const shadow = new THREE.Mesh(new THREE.CircleGeometry(.75, 12).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x1b3555, transparent: true, opacity: .22, depthWrite: false })); shadow.position.y = .06; g.add(shadow); g.userData.shadow = shadow; // stays on the snow, so height reads at a glance
   g.scale.setScalar(1.15); g.userData.body = body;
   return g;
 }
@@ -462,13 +483,20 @@ const wins = [0, 0];
 function makePlayer(idx, name, colorIdx, x) {
   const cam = new THREE.PerspectiveCamera(62, 1, .3, 2600); world.add(cam);
   const mesh = makeSkier(COLORS[colorIdx]); world.add(mesh);
-  const p = { idx, name, colorIdx, x, z: -4, y: 0, vy: 0, air: false, prevG: 0, speed: 0, a: 0, stun: 0, inv: 0, alive: true, avD: -70, outT: 0, shake: 0, msgT: 0, ai: false, bx: 0, bumpCd: 0, boostT: 0, lastPad: null, view: null, spec: null, specId: null, specAt: 0, cd: { jump: 0, turbo: 0, blast: 0 },
+  const p = { idx, name, colorIdx, x, z: -4, y: 0, vy: 0, air: false, prevG: 0, speed: 0, a: 0, stun: 0, inv: 0, alive: true, avD: -AV_START, glides: 0, glideT: 0, km: 0, outT: 0, shake: 0, msgT: 0, ai: false, bx: 0, bumpCd: 0, boostT: 0, lastPad: null, view: null, spec: null, specId: null, specAt: 0, cd: { jump: 0, turbo: 0, blast: 0, glide: 0 },
     input: { l: false, r: false, u: false, d: false }, cam, mesh, camX: x, camBack: 9, hud: null };
   cam.position.set(x, 4.4, p.z + 9); mesh.position.set(x, 0, p.z);
   return p;
 }
 function disposePlayers() { for (const p of players) { world.remove(p.cam); world.remove(p.mesh); if (p.hud) p.hud.root.remove(); } players = []; for (const g of ghosts.values()) world.remove(g.mesh); ghosts.clear(); }
 function say(p, text, secs) { if (!p.hud) return; p.hud.msg.textContent = text; p.hud.msg.style.opacity = 1; p.msgT = secs || 1; }
+let AV = -AV_START; // how far down the slope the avalanche front is: the same wall for every skier
+function stepAvalanche(dt) {
+  AV += (16 + 22 * (1 - Math.exp(-T / 70)) + .16 * T) * dt; // starts slower than a skier, ends faster than anyone can go
+  let lead = -1e9; for (const p of players) if (p.alive && !p.ai) lead = Math.max(lead, -p.z);
+  if (mode === 'online') for (const g of ghosts.values()) if (g.alive) lead = Math.max(lead, g.d);
+  if (AV < lead - MAX_GAP) AV = lead - MAX_GAP; // never more than 250 m behind whoever is in front
+}
 function crash(p) {
   if (p.stun > 0 || p.inv > 0 || !p.alive) return;
   p.stun = 1.0; p.speed *= .25; p.shake = .6; p.air = false; p.vy = 0;
@@ -484,51 +512,59 @@ function stepPlayer(p, dt) {
     if (!steer && Math.abs(p.x) > 14) steer = p.x > 0 ? -1 : 1;
     inp.l = steer < 0; inp.r = steer > 0;
   }
-  if (!p.alive) { p.speed *= Math.exp(-5 * dt); p.avD += (20 + .22 * T) * dt; return; }
+  if (!p.alive) { p.speed *= Math.exp(-5 * dt); p.avD = Math.max(p.avD + 14 * dt, AV); return; }
   if (p.stun > 0) {
     p.stun -= dt; p.bx = 0; p.speed *= Math.exp(-3.5 * dt); p.z -= p.speed * dt;
     if (p.stun <= 0) { p.inv = 1.7; p.speed = Math.max(p.speed, 10); p.a = 0; }
   } else {
     const steer = (inp.r ? 1 : 0) - (inp.l ? 1 : 0), tuck = inp.u && !inp.d;
-    const rate = p.air ? .5 : (tuck ? 1.9 : 2.7), target = steer * .88;
+    const gliding = p.glideT > 0, rate = gliding ? 2.2 : p.air ? .5 : (tuck ? 1.9 : 2.7), target = steer * .88;
     p.a += clamp(target - p.a, -rate * dt, rate * dt);
-    const boosting = p.boostT > 0; if (boosting) p.boostT -= dt;
+    const boosting = p.boostT > 0 || gliding; if (p.boostT > 0) p.boostT -= dt;
     const vmax = (27 + Math.min(dist / 120, 24)) * (tuck ? 1.15 : 1) * (boosting ? 1.45 : 1) * (inp.d ? .45 : 1);
     if (p.speed < vmax) p.speed = Math.min(vmax, p.speed + (boosting ? 34 : p.air ? 2 : 10 * Math.cos(p.a) * (tuck ? 1.15 : 1)) * dt);
     else p.speed -= (p.speed - vmax) * Math.min(1, (inp.d ? 2.4 : 1.2) * dt);
     if (!p.air) p.speed = Math.max(0, p.speed - Math.abs(p.a) * 2.2 * dt);
     p.x += (Math.sin(p.a) * p.speed + p.bx) * dt; p.bx *= Math.exp(-3.5 * dt); p.z -= Math.cos(p.a) * p.speed * dt;
     if (p.inv > 0) p.inv -= dt;
+    const km = Math.floor((dist - 4) / 1000); if (km > p.km && !p.ai) { p.km = km; say(p, km + ' KM!', 1.3); sweep(520, 1040, .25, 'triangle', .14); }
     // vertical / ramps
     const g = groundH(p.x, p.z);
-    if (!p.air) {
-      if (g < p.prevG - .25) { p.air = true; p.vy = p.speed * .27 * (p.prevG / RAMP_H); if (p.prevG > RAMP_H * .7) { say(p, 'AIR!', .7); p.speed += 3; } }
-      else p.y = g;
+    if (gliding) { // soar above the treeline, then drop back with a moment of protection for the landing
+      p.glideT -= dt; p.air = true; p.vy = 0; p.y = lerp(p.y, GLIDE_H, Math.min(1, dt * 3.5)); if (p.glideT <= 0) p.inv = Math.max(p.inv, 1.4);
+    } else {
+      if (!p.air) {
+        if (g < p.prevG - .25) { p.air = true; p.vy = p.speed * .27 * (p.prevG / RAMP_H); if (p.prevG > RAMP_H * .7) { say(p, 'AIR!', .7); p.speed += 3; } }
+        else p.y = g;
+      }
+      if (p.air) { p.vy -= 23 * dt; p.y += p.vy * dt; if (p.y <= g) { p.y = g; p.air = false; p.vy = 0; burst(p.x, p.y, p.z, 14, 6, -p.speed * .5); } }
     }
-    if (p.air) { p.vy -= 23 * dt; p.y += p.vy * dt; if (p.y <= g) { p.y = g; p.air = false; p.vy = 0; burst(p.x, p.y, p.z, 14, 6, -p.speed * .5); } }
     p.prevG = g;
     // booster pads
     if (!p.air) { const ci = Math.floor(-p.z / CHUNK);
       for (let k = ci - 1; k <= ci + 1; k++) { const c = chunks.get(k); if (!c) continue;
         for (const pd of c.pads) if (pd !== p.lastPad && Math.abs(p.x - pd.x) < 1.9 && Math.abs(p.z - pd.z) < 2.9) { p.lastPad = pd; p.boostT = Math.max(p.boostT, 1.9); p.speed += 7; say(p, 'BOOST!', .7); if (!p.ai) sweep(280, 900, .3, 'sawtooth', .12); burst(p.x, .2, p.z, 16, 7, -p.speed * .6); } } }
+    // glider pickup: hold one at a time
+    if (!p.ai && p.glides < 1 && p.y < 3) { const ci = Math.floor(-p.z / CHUNK);
+      for (let k = ci - 1; k <= ci + 1; k++) { const c = chunks.get(k), pk = c && c.pick; if (pk && !pk.taken && Math.abs(p.x - pk.x) < 2.3 && Math.abs(p.z - pk.z) < 2.8) { pk.taken = true; pk.mesh.visible = false; p.glides = 1; say(p, 'GLIDER!', 1.1); sweep(660, 1320, .35, 'triangle', .2); burst(p.x, 1.5, p.z, 18, 7, -p.speed * .6); } } }
     // collisions
-    if (p.inv <= 0) {
+    if (p.inv <= 0 && !gliding) {
       const ci = Math.floor(-p.z / CHUNK);
       outer: for (let k = ci - 1; k <= ci + 1; k++) { const c = chunks.get(k); if (!c) continue;
         for (const o of c.obs) { const dx = o.x - p.x, dz = o.z - p.z, rr = o.r + .45; if (dx * dx + dz * dz < rr * rr && p.y < o.h) { crash(p); break outer; } } }
     }
-    if (Math.abs(p.x) > HALF_W + 7) { p.x = Math.sign(p.x) * (HALF_W + 6); crash(p); }
+    if (Math.abs(p.x) > HALF_W + 7) { p.x = Math.sign(p.x) * (HALF_W + 6); if (!gliding) crash(p); }
     // spray
     if (!p.air && p.speed > 8) { const n = (Math.abs(p.a) * 55 + 5 + (p.boostT > 0 ? 70 : 0)) * dt, k = Math.floor(n) + (Math.random() < n % 1 ? 1 : 0);
       for (let i = 0; i < k; i++) emit(p.x + (Math.random() - .5) * .6, .1, p.z + .7, -Math.sign(p.a) * (2 + Math.random() * 5) * Math.min(1, Math.abs(p.a) * 3) + (Math.random() - .5) * 2, 1 + Math.random() * 3.5, -p.speed * .55, .1 + Math.random() * .22, .35 + Math.random() * .35); }
   }
   // avalanche
   if (!p.ai) {
-    p.avD += (18 + .3 * T) * dt; p.avD = Math.max(p.avD, -p.z - MAX_GAP);
+    p.avD = AV; // one avalanche for everyone
     const gap = -p.z - p.avD;
     if (gap < 48) { const n = (48 - gap) * .9 * dt, k = Math.floor(n) + (Math.random() < n % 1 ? 1 : 0);
       for (let i = 0; i < k; i++) emit(p.x + (Math.random() - .5) * 36, .6, p.z + 8 + Math.random() * 10, (Math.random() - .5) * 4, 3 + Math.random() * 6, -(p.speed + 6 + Math.random() * 18), .25 + Math.random() * .7, 1.3 + Math.random(), 1); }
-    if (gap < .6) { p.alive = false; p.outT = T; p.stun = 0; say(p, 'BURIED!', 3); thud(); burst(p.x, 1, p.z, 40, 12, -6); }
+    if (gap < .6 && p.y < 4) { p.alive = false; p.outT = T; p.stun = 0; say(p, 'BURIED!', 3); thud(); burst(p.x, 1, p.z, 40, 12, -6); }
   } else p.avD = -p.z - MAX_GAP;
 }
 /* ---------- bumping ---------- */
@@ -568,10 +604,10 @@ function bumpGhosts() { // live play: I only move myself; the other page does th
   }
 }
 /* ---------- abilities ---------- */
-const AB = { jump: { cd: 2.5, label: 'Jump' }, turbo: { cd: 8, label: 'Turbo' }, blast: { cd: 10, label: 'Blast' } };
+const AB = { jump: { cd: 2.5, label: 'Jump' }, turbo: { cd: 8, label: 'Turbo' }, blast: { cd: 10, label: 'Blast' }, glide: { cd: 0, label: 'Glide' } };
 function blastFx(x, y, z, sp) { for (let i = 0; i < 40; i++) { const t = i / 40 * 6.283; emit(x + Math.cos(t), y + .5, z + Math.sin(t), Math.cos(t) * 15, 2 + Math.random() * 3, Math.sin(t) * 15 - sp * .8, .22 + Math.random() * .2, .45 + Math.random() * .2); } sweep(520, 90, .35, 'square', .16); thud(); }
 function hitByBlast(o, sx, sz) { // shoved sideways and slowed, harder the closer the blast
-  if (!o || !canBump(o)) return; const dx = o.x - sx, d = Math.hypot(dx, o.z - sz); if (d > BLAST_R) return;
+  if (!o || !canBump(o) || o.y > 4) return; const dx = o.x - sx, d = Math.hypot(dx, o.z - sz); if (d > BLAST_R) return;
   const f = 1 - d / BLAST_R * .5, s = Math.abs(dx) > .25 ? Math.sign(dx) : (Math.random() < .5 ? -1 : 1);
   o.bx += s * 17 * f; o.speed *= 1 - .25 * f; o.a = clamp(o.a + s * .35, -.88, .88); o.shake = Math.max(o.shake, .5); o.bumpCd = .35; say(o, 'BLASTED!', .7);
 }
@@ -579,6 +615,7 @@ function useAbility(p, name) {
   if (state !== 'run' || !p || !AB[name] || !p.alive || p.ai || p.stun > 0 || p.cd[name] > 0) return;
   if (name === 'jump') { if (p.air) return; p.air = true; p.vy = 10.5; burst(p.x, p.y, p.z, 8, 4, -p.speed * .5); sweep(300, 620, .16, 'triangle', .2); }
   else if (name === 'turbo') { p.boostT = Math.max(p.boostT, 1.7); p.speed += 6; say(p, 'TURBO!', .6); sweep(220, 1000, .4, 'sawtooth', .12); }
+  else if (name === 'glide') { if (p.glides < 1 || p.glideT > 0) return; p.glides--; p.glideT = GLIDE_T; p.air = true; p.vy = 0; say(p, 'GLIDE!', .9); sweep(180, 720, .6, 'sine', .22); burst(p.x, p.y, p.z, 14, 6, -p.speed * .5); }
   else { say(p, 'BLAST!', .6); blastFx(p.x, p.y, p.z, p.speed);
     if (players.length === 2) hitByBlast(players[1 - p.idx], p.x, p.z);
     else if (mode === 'online') { net.ab = { k: ++net.abK, t: 'blast' }; pushPresence(); } }
@@ -586,9 +623,9 @@ function useAbility(p, name) {
 }
 function poseSkier(p, dt) {
   const m = p.mesh, body = m.userData.body;
-  m.position.set(p.x, p.y, p.z); m.rotation.y = -p.a; m.rotation.z = -p.a * .55;
+  m.position.set(p.x, p.y, p.z); m.rotation.y = -p.a; m.rotation.z = -p.a * .55; m.userData.wing.visible = p.glideT > 0 && p.alive; m.userData.shadow.position.y = .06 - p.y / 1.15;
   if (p.stun > 0) { body.rotation.x -= dt * 13; body.position.y = .5; }
-  else { const tuck = p.input.u && !p.input.d && p.alive; body.rotation.x = lerp(body.rotation.x % (Math.PI * 2) || 0, tuck ? -.35 : (p.air ? .18 : 0), Math.min(1, dt * 10)); body.position.y = lerp(body.position.y, 0, Math.min(1, dt * 10)); body.scale.y = lerp(body.scale.y, tuck ? .78 : 1, Math.min(1, dt * 10)); }
+  else { const tuck = ((p.input.u && !p.input.d) || p.glideT > 0) && p.alive; body.rotation.x = lerp(body.rotation.x % (Math.PI * 2) || 0, tuck ? -.35 : (p.air ? .18 : 0), Math.min(1, dt * 10)); body.position.y = lerp(body.position.y, 0, Math.min(1, dt * 10)); body.scale.y = lerp(body.scale.y, tuck ? .78 : 1, Math.min(1, dt * 10)); }
   m.visible = p.alive ? !(p.inv > 0 && p.inv < 10 && Math.floor(p.inv * 12) % 2 === 0) : (-p.z - p.avD > -6);
 }
 /* ---------- spectating ---------- */
@@ -616,8 +653,9 @@ function updateCam(p, dt) {
   p.camX = lerp(p.camX, t.x - Math.sin(t.a) * 1.5, Math.min(1, dt * 7));
   const close = p.ai ? 0 : clamp(1 - gap / 45, 0, 1);
   p.shake = Math.max(0, p.shake - dt); const sh = p.shake * .9 + close * .22 * (t.alive ? 1 : 0);
-  cam.position.set(p.camX + (Math.random() - .5) * sh, t.y * .6 + 4.4 + (Math.random() - .5) * sh, t.z + p.camBack);
-  _v.set(lerp(p.camX, t.x, .5) + Math.sin(t.a) * 5, t.y * .5 + 1.4, t.z - 15); world.localToWorld(_v); cam.lookAt(_v);
+  const hi = Math.max(0, t.y - 4); // when gliding, climb above the skier so they stay in the middle of the view
+  cam.position.set(p.camX + (Math.random() - .5) * sh, t.y * .6 + hi * .45 + 4.4 + (Math.random() - .5) * sh, t.z + p.camBack);
+  _v.set(lerp(p.camX, t.x, .5) + Math.sin(t.a) * 5, t.y * .5 + hi * .3 + 1.4, t.z - 15); world.localToWorld(_v); cam.lookAt(_v);
   const fov = 60 + t.speed * .34; if (Math.abs(cam.fov - fov) > .05) { cam.fov = lerp(cam.fov, fov, Math.min(1, dt * 4)); }
 }
 
@@ -632,8 +670,8 @@ function makeHud(p) {
   q('.chip').style.background = CSS_COL[p.colorIdx];
   p.hud = { root, tag: q('.tag'), gl: q('.gl'), chip: q('.chip'), lastDz: false, who: q('.who'), abil: q('.abil'), spec: q('.spec'), specTxt: q('.spec span'), lastWho: p.name, lastAlive: true, lastHint: '', white: q('.white'), flood: q('.flood'), dist: q('.dist'), rival: q('.rival'), spd: q('.spd'), gap: q('.gap'), gm: q('.gm'), fill: q('.fill'), msg: q('.msg'), lastD: -1, lastS: -1, lastG: -1, ab: {} };
   q('.spec button').addEventListener('click', finishRound);
-  const keyNames = players.length === 2 && p.idx === 1 ? ['/', '.', ','] : ['Space', 'E', 'Q'];
-  ['jump', 'turbo', 'blast'].forEach((id, i) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'ab ready'; b.innerHTML = '<i></i><kbd></kbd><span></span>';
+  const keyNames = players.length === 2 && p.idx === 1 ? ['/', '.', ',', 'M'] : ['Space', 'E', 'Q', 'F'];
+  ['jump', 'turbo', 'blast', 'glide'].forEach((id, i) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'ab ready'; if (id === 'glide') { b.classList.add('gl'); b.style.display = 'none'; } b.innerHTML = '<i></i><kbd></kbd><span></span>';
     b.querySelector('kbd').textContent = keyNames[i]; b.querySelector('span').textContent = AB[id].label;
     b.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); useAbility(p, id); });
     q('.abil').appendChild(b); p.hud.ab[id] = { el: b, fill: b.querySelector('i'), last: 0 }; });
@@ -651,8 +689,9 @@ function updateHud(p, dt) {
   if (d !== h.lastD) { h.dist.firstChild.nodeValue = d; h.lastD = d; }
   if (s !== h.lastS) { h.spd.firstChild.nodeValue = s; h.lastS = s; }
   if (gi !== h.lastG) { h.gm.textContent = gi + ' m'; h.fill.style.transform = 'translateX(' + (-clamp(gap / MAX_GAP, 0, 1) * 100).toFixed(1) + '%)'; h.lastG = gi; // the snow slides in from the left; the dot on the right is the skier
-    const dz = gap < 30; if (dz !== h.lastDz) { h.lastDz = dz; h.gap.classList.toggle('danger', dz); h.gl.textContent = dz ? 'AVALANCHE CLOSE!' : 'AVALANCHE'; } }
-  for (const id in h.ab) { const a = h.ab[id], f = Math.ceil(p.cd[id] / AB[id].cd * 24); if (f !== a.last) { a.last = f; a.fill.style.transform = 'scaleY(' + (f / 24).toFixed(3) + ')'; a.el.classList.toggle('ready', f === 0); } }
+    const dz = gap < 40; if (dz !== h.lastDz) { h.lastDz = dz; h.gap.classList.toggle('danger', dz); h.gl.textContent = dz ? 'AVALANCHE CLOSE!' : 'AVALANCHE'; } }
+  for (const id in h.ab) { const a = h.ab[id], f = id === 'glide' ? (p.glides > 0 ? 0 : 25) : Math.ceil(p.cd[id] / AB[id].cd * 24); if (f !== a.last) { a.last = f; if (id === 'glide') a.el.style.display = f ? 'none' : ''; // the Glide button only exists while you hold a glider
+      a.fill.style.transform = 'scaleY(' + (f / 24).toFixed(3) + ')'; a.el.classList.toggle('ready', f === 0); } }
   h.white.style.opacity = clamp(1 - gap / 40, 0, 1).toFixed(2);
   h.flood.style.opacity = (p.alive ? 0 : watching ? clamp(.92 - (T - p.specAt) * 1.6, 0, .92) : clamp((T - p.outT) * 1.1, 0, .92)).toFixed(2);
   if (p.msgT > 0) { p.msgT -= dt; if (p.msgT <= 0) h.msg.style.opacity = 0; }
@@ -675,7 +714,7 @@ window.addEventListener('resize', layout);
 function show(id, on) { $(id).classList.toggle('hidden', !on); }
 function setupRound(m, s, defs) {
   disposePlayers(); clearChunks(); for (const p of parts) p.life = 0;
-  mode = m; seed = s >>> 0; T = 0;
+  mode = m; seed = s >>> 0; T = 0; AV = -AV_START;
   players = defs.map((d, i) => makePlayer(i, d.name, d.color, d.x));
   if (m === 'demo') { players[0].ai = true; players[0].inv = 999; players[0].speed = 20; }
   else players.forEach(makeHud);
@@ -773,7 +812,7 @@ function sources() { // [id, reported state, last heard] for every other player'
 function rivals() { // other players and what they report: untrusted, so every field is checked
   const out = [], now = Date.now();
   for (const [peer, s, at] of sources()) { if (!s || typeof s !== 'object') continue;
-    out.push({ peer, n: String(s.n == null ? 'Skier' : s.n).slice(0, 16), lobby: !!s.lobby, r: num(s.r, 0), seed: num(s.seed, 0), ph: String(s.ph || ''), x: clamp(num(s.x, 0), -60, 60), d: num(s.d, 0), a: clamp(num(s.a, 0), -1, 1), y: clamp(num(s.y, 0), 0, 30), sp: clamp(num(s.sp, 0), 0, 80), t: num(s.t, 0), iv: !!s.iv, gp: clamp(num(s.gp, 100), -60, 100),
+    out.push({ peer, n: String(s.n == null ? 'Skier' : s.n).slice(0, 16), lobby: !!s.lobby, r: num(s.r, 0), seed: num(s.seed, 0), ph: String(s.ph || ''), x: clamp(num(s.x, 0), -60, 60), d: num(s.d, 0), a: clamp(num(s.a, 0), -1, 1), y: clamp(num(s.y, 0), 0, 30), sp: clamp(num(s.sp, 0), 0, 80), t: num(s.t, 0), iv: !!s.iv, gp: clamp(num(s.gp, 100), -60, 400), gl: !!s.gl,
       b: s.b && typeof s.b === 'object' ? { to: String(s.b.to), k: num(s.b.k, 0), j: clamp(num(s.b.j, 4), 3.5, 14) } : null,
       ab: s.ab && typeof s.ab === 'object' ? { k: num(s.ab.k, 0), t: String(s.ab.t) } : null, fresh: now - at < 6000 }); }
   return out;
@@ -781,7 +820,7 @@ function rivals() { // other players and what they report: untrusted, so every f
 function myPeer() { if (room) { for (const pr of room.peers()) if (pr.sameTab) return pr.peer; return null; } return p2p.on ? p2p.id || null : null; }
 function skiState() {
   const p = players[0], on = !!p && mode === 'online' && (state === 'count' || state === 'run' || state === 'over');
-  return { n: net.nick, lobby: net.inLobby ? 1 : 0, r: net.round, seed, ph: !on ? 'idle' : state === 'count' ? 'count' : !p.alive ? 'out' : state === 'over' ? 'done' : 'run', gp: on ? +(-p.z - p.avD).toFixed(1) : 0,
+  return { n: net.nick, lobby: net.inLobby ? 1 : 0, r: net.round, seed, ph: !on ? 'idle' : state === 'count' ? 'count' : !p.alive ? 'out' : state === 'over' ? 'done' : 'run', gp: on ? +(-p.z - p.avD).toFixed(1) : 0, gl: on && p.glideT > 0 ? 1 : 0,
     x: on ? +p.x.toFixed(2) : 0, d: on ? +(-p.z).toFixed(1) : 0, a: on ? +p.a.toFixed(2) : 0, y: on ? +p.y.toFixed(2) : 0, sp: on ? +p.speed.toFixed(1) : 0, t: on ? +p.outT.toFixed(2) : 0, iv: on && (p.stun > 0 || p.inv > 0) ? 1 : 0, b: net.bump, ab: net.ab };
 }
 function pushPresence() {
@@ -851,6 +890,7 @@ function updateGhosts(dt) {
     if (o.b && o.b.k !== g.seenK) { g.seenK = o.b.k; const me = players[0]; // they felt a bump with me that I may have missed
       if (o.b.to === myPeer() && state === 'run' && g.cd <= 0 && canBump(me)) { const dx = g.x - me.x, dz = -g.d - me.z, d = Math.hypot(dx, dz);
         if (d > 1e-3 && d < 9) { applyBump(me, dx / d, dz / d, o.b.j); g.cd = .5; bumpFx(me.x, me.y, me.z, me.speed); } } }
+    g.mesh.userData.wing.visible = o.gl && o.ph === 'run'; g.mesh.userData.shadow.position.y = .06 - g.y / 1.15;
     g.mesh.position.set(g.x, g.y, -g.d); g.mesh.rotation.y = -g.a; g.mesh.rotation.z = -g.a * .55; g.mesh.visible = (o.ph === 'run' || o.ph === 'count') && o.fresh && !(o.iv && Math.floor(clock * 12) % 2 === 0);
   }
   for (const [k, g] of ghosts) if (!seen.has(k)) { world.remove(g.mesh); ghosts.delete(k); }
@@ -871,8 +911,8 @@ if (roomState === 'pending') window.claude.use('room').then(r => {
 
 /* ---------- input ---------- */
 const keys = {};
-const GAME_KEYS = ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'KeyA', 'KeyD', 'KeyW', 'KeyS', 'Space', 'KeyQ', 'KeyE', 'Slash', 'Period', 'Comma'];
-const AB_KEYS = { Space: [0, 'jump'], KeyE: [0, 'turbo'], KeyQ: [0, 'blast'], Slash: [1, 'jump'], Period: [1, 'turbo'], Comma: [1, 'blast'] };
+const GAME_KEYS = ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'KeyA', 'KeyD', 'KeyW', 'KeyS', 'Space', 'KeyQ', 'KeyE', 'KeyF', 'KeyM', 'Slash', 'Period', 'Comma'];
+const AB_KEYS = { Space: [0, 'jump'], KeyE: [0, 'turbo'], KeyQ: [0, 'blast'], Slash: [1, 'jump'], Period: [1, 'turbo'], Comma: [1, 'blast'], KeyF: [0, 'glide'], KeyM: [1, 'glide'] };
 window.addEventListener('keydown', e => {
   if (e.target && e.target.tagName === 'INPUT') return;
   keys[e.code] = true; if (GAME_KEYS.includes(e.code)) e.preventDefault();
@@ -932,7 +972,8 @@ function update(dt) {
     if (countT <= 0) { state = 'run'; T = 0; overDelay = 0; const el = $('count'); el.textContent = ''; const s = document.createElement('span'); s.textContent = 'GO!'; el.appendChild(s); beep(880, .4); goShown = true; }
   }
   if (state === 'run' || mode === 'demo') {
-    T += dt; for (const p of players) stepPlayer(p, dt);
+    T += dt; if (state === 'run') stepAvalanche(dt); for (const p of players) stepPlayer(p, dt);
+    for (const c of chunks.values()) if (c.pick && !c.pick.taken) { c.pick.gem.rotation.y = clock * 3; c.pick.gem.position.y = 1.6 + Math.sin(clock * 4) * .25; }
     if (goShown && T > .9) { goShown = false; show('count', false); }
     if (state === 'run') {
       bumpLocal();
@@ -968,7 +1009,7 @@ let last = performance.now();
 function frame(now) { const dt = Math.min(.05, (now - last) / 1000); last = now; update(dt); render(); requestAnimationFrame(frame); }
 toMenu(); requestAnimationFrame(frame);
 if (p2p.on && hashCode()) openLobby(true);
-window.__pp = { get state() { return state; }, get players() { return players; }, get T() { return T; }, step(n) { for (let i = 0; i < n; i++) update(1 / 60); }, _t: { ghosts, bumpGhosts, net, p2p, rivals, useAbility, chunks, setState(s, m) { state = s; mode = m; } } };
+window.__pp = { get state() { return state; }, get players() { return players; }, get T() { return T; }, get AV() { return AV; }, step(n) { for (let i = 0; i < n; i++) update(1 / 60); }, _t: { ghosts, bumpGhosts, net, p2p, rivals, useAbility, chunks, setState(s, m) { state = s; mode = m; } } };
 })();
 </script>
 </body>
