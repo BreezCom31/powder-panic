@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Powder Panic</title>
-<meta name="claude:search" content="Powder Panic is a 3D third-person downhill skiing survival game for two to four players. Each skier dodges trees, rocks and snowmen, hits jump ramps and booster pads, uses jump, turbo and blast abilities and rare glider pickups, can bump the other skier off line, and tries to outrun an avalanche; the last one standing wins. Play two-player split-screen on one keyboard, live with up to four players on separate devices, or solo. Low-poly snowy mountain look; an endless runner / ski race.">
+<meta name="claude:search" content="Powder Panic is a 3D third-person downhill skiing survival game for two to six players. Each skier dodges trees, rocks and snowmen, hits jump ramps and booster pads, uses jump, turbo and blast abilities and rare glider pickups, can bump the other skier off line, and tries to outrun an avalanche; the last one standing wins. Play two-player split-screen on one keyboard, live with up to six players on separate devices, or solo. Low-poly snowy mountain look; an endless runner / ski race.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Rubik:ital,wght@0,400;0,600;0,800;1,800;1,900&display=swap" rel="stylesheet">
 <style>
@@ -114,7 +114,7 @@ ul.list li.win{background:#fff3c4}
     <p class="sub">Ski the mountain. Dodge everything. Outrun the avalanche.</p>
     <div class="btns">
       <button class="btn" id="bSplit" type="button">2 Players &middot; Same screen<small>Split-screen on one keyboard</small></button>
-      <button class="btn red" id="bOnline" type="button">2&ndash;4 Players &middot; Separate devices<small>Everyone opens this page and races live</small></button>
+      <button class="btn red" id="bOnline" type="button">2&ndash;6 Players &middot; Separate devices<small>Everyone opens this page and races live</small></button>
       <button class="btn ghost" id="bSolo" type="button">Solo practice<small id="bestLbl">Beat your best distance</small></button>
     </div>
     <div class="keys">
@@ -166,7 +166,7 @@ const THREE = window.THREE;
 if (!THREE) { document.body.insertAdjacentHTML('beforeend', '<div class="overlay"><div class="card"><h2>Could not load 3D engine</h2><p class="sub">Check your connection and reload.</p></div></div>'); return; }
 
 /* ---------- constants ---------- */
-const BUILD = 13; // bump with every release: pages on different builds do not show each other the same things
+const BUILD = 14; // bump with every release: pages on different builds do not show each other the same things
 const SLOPE = 0.34, CHUNK = 40, HALF_W = 42, MAX_GAP = 250, AV_START = 120, GLIDE_T = 3.2, GLIDE_H = 14, RAMP_H = 1.3, RB_T = 5;
 const FOG = 0xdcecf9;
 const COLORS = [0xe5484d, 0x1b6fd1, 0x2fa866, 0xf2a01f, 0x9b51e0, 0x14b8b8];
@@ -812,7 +812,7 @@ $('nick').value = net.nick;
 const num = (v, d) => (typeof v === 'number' && isFinite(v)) ? v : d;
 /* direct browser-to-browser play, used wherever the page is not hosted on claude.ai */
 const p2p = { on: !(window.claude && window.claude.use), peer: null, id: '', code: '', host: false, status: 'idle', loading: false, full: false, conns: new Map(), peers: new Map(), timer: 0, gen: 0 };
-const CODE_CH = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', MAX_PLAYERS = 4;
+const CODE_CH = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', MAX_PLAYERS = 6;
 const cleanCode = v => String(v || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8);
 const randStr = n => { let r = ''; for (let i = 0; i < n; i++) r += CODE_CH[Math.floor(Math.random() * CODE_CH.length)]; return r; };
 const hashCode = () => { const c = cleanCode(location.hash.slice(1)); return c.length >= 4 ? c : ''; };
@@ -901,7 +901,7 @@ function onPeersChanged() {
 function renderLobby() {
   const sub = $('lobbySub'), start = $('bLobbyStart'), st = p2p.on ? p2p.status : roomState;
   show('invite', p2p.on);
-  $('lobbyTip').textContent = p2p.on ? 'Up to 4 players can join with the same link. Anyone can press Start: the race begins for everyone in this room, on the same course.' : 'Up to 4 players open this same page and choose the live race. Anyone can press Start: the race begins for everyone waiting here, on the same course.';
+  $('lobbyTip').textContent = p2p.on ? 'Up to 6 players can join with the same link. Anyone can press Start: the race begins for everyone in this room, on the same course.' : 'Up to 6 players open this same page and choose the live race. Anyone can press Start: the race begins for everyone waiting here, on the same course.';
   if (p2p.on) { const link = inviteLink(), v = link || 'Room code: ' + p2p.code; if ($('inviteLink').value !== v) $('inviteLink').value = v;
     if (document.activeElement !== $('code')) $('code').value = p2p.code;
     $('inviteTip').textContent = link ? 'Send this link to the other players. Opening it drops them straight into your room.' : 'Send the other player this game file and the room code. They open the file, choose the live race and type the code.'; }
